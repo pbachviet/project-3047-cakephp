@@ -153,7 +153,7 @@ header {
     background: #e68900;
 }
 
-.best-seller {
+.catergory {
     color: #FFC000;
     font-weight: bold;
     font-size: 24px;
@@ -211,4 +211,8 @@ header {
 
 .footer-social a:hover {
     color: #FFC000;
+}
+
+.login {
+    color: #000000;
 }

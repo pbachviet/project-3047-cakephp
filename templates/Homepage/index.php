@@ -55,7 +55,7 @@
         </section>
 
         <div class="best-seller">
-            <span class="best-seller">BEST SELLERS</span>
+            <span class="category">BEST SELLERS</span>
         </div>
 
         <section class="product-list">
@@ -79,6 +79,15 @@
             </div>
         </section>
 
+        <section class="shop-by-category">
+            <span class="category">SHOP BY CATEGORY</span>
+
+            <div class="">
+
+            </div>
+
+        </section>
+
         <footer class="footer">
             <div class="footer-container">
                 <p>© 2025 Snack & Bold. All rights reserved.</p>
@@ -93,7 +102,6 @@
                     <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
                     <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
                     <a href="#" aria-label="Twitter"><i class="fab fa-x-twitter"></i></a>
-                    <a href="#" aria-label="Youtube"><i class="fab fa-x-youtube"></i></a>
                 </div>
             </div>
         </footer>
