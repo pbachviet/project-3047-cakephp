@@ -69,20 +69,22 @@
 
             <div class="snack-slide fade">
                 <div class="numbertext">1 / 3</div>
-                <?= $this->Html->image('cookie.png', ['alt' => 'Snack 1', 'style' => 'width: 1536px; height: 1024px; object-fit: cover;']) ?>
+                <?= $this->Html->image('cookie.png', ['alt' => 'Snack 1']) ?>
             </div>
 
             <div class="snack-slide fade">
                 <div class="numbertext">2 / 3</div>
-                <?= $this->Html->image('m chocolate.png', ['alt' => 'Snack 2', 'style' => 'width:100%']) ?>
+                <?= $this->Html->image('m chocolate.png', ['alt' => 'Snack 2']) ?>
             </div>
 
             <div class="snack-slide fade">
                 <div class="numbertext">3 / 3</div>
-                <?= $this->Html->image('macarons.png', ['alt' => 'Snack 3', 'style' => 'width:100%']) ?>
+                <?= $this->Html->image('macarons.png', ['alt' => 'Snack 3']) ?>
             </div>
 
+
         </div>
+
 
         <div style="text-align:center">
             <span class="dot"></span>
