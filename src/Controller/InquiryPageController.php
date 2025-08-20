@@ -2,12 +2,13 @@
 
 namespace App\Controller;
 
- use App\Controller\AppController;
+use App\Controller\AppController;
 
 class InquiryPageController extends AppController{
 
-    public function inquiry(){
-        exit("here lying scout, who run fast and die in a gay");
+    public function index(){
+
+        $this->viewBuilder()->setLayout('ajax');
     }
 }
 
