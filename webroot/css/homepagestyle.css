@@ -1,8 +1,11 @@
 :root{
---bg:#0b0f14;--card:#131a22;--card-2:#0f141b;--text:#eef2f7;--muted:#9fb0c3;--brand:#7c5cff;--brand-2:#65e5a2;--danger:#ff6b6b;--line:#202a35;
+--bg:#0b0f14;--text:#eef2f7;--muted:#9fb0c3;--brand:#7c5cff;--brand-2:#65e5a2;--danger:#ff6b6b;--line:#202a35;
 }
 *{box-sizing:border-box}
-html,body{height:100%; margin: 0; padding: 0;}
+html,body{
+    height:100%; 
+    margin: 0; 
+    padding: 0;}
 body{margin:0; background:linear-gradient(#f6f6f6 100%); color:var(--text); font:16px/1.5 system-ui, -apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,"Helvetica Neue",Arial}
 a{color:inherit}
 .container{
@@ -17,8 +20,9 @@ header {
     z-index: 50;
     background: #000000;
     backdrop-filter: saturate(120%) blur(10px);
+    margin: 0;
 }
-.nav{display:flex; align-items:center; gap:16px; justify-content:space-between; padding:14px 24px}
+.nav{display:flex; align-items:center; gap:16px; justify-content:space-between; padding:14px 14px}
 .logo{display:flex; align-items:center; gap:12px;text-decoration:none}
 .logo svg{width:36px; height:36px}
 .tag{font-weight:700; letter-spacing:.3px; color: #D4AF37}
@@ -26,7 +30,6 @@ header {
 
 .search {
     --padding: 24px;
-
     width: max-content;
     height: 50px;
     display: flex;
@@ -35,6 +38,7 @@ header {
     border-radius: 28px;
     background: #f6f6f6;
     transition: background 0.25s;
+    margin-top: 15px;
 }
 
 .search:focus-within {
@@ -77,10 +81,15 @@ header {
     font-weight: bold;
 }
 
+.cs-li-link:hover {
+    color: #FFC000; 
+}
+
 /* Hero */
 .hero {
+    margin-top: 0;
     padding: 36px 24px;
-    background-image: url('webroot/img/background-image.png');
+    background-image: url('../img/background.png');
     background-size: cover;
     background-repeat: no-repeat;
     background-attachment: fixed;
@@ -113,6 +122,19 @@ header {
     text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
 }
 
+.hero button {
+    background: #ff9800;
+    margin-top: 20px;    
+    border: none;
+    border-radius: 4px; 
+    cursor: pointer;    
+    font-size: medium;
+}
+
+.hero button:hover {
+    background: #e68900;     
+}
+
 .product-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -143,9 +165,7 @@ header {
 }
 .product button {
     background: #ff9800;
-    color: #fff;
     border: none;
-    padding: 0.5rem 1rem;
     border-radius: 4px;
     cursor: pointer;
 }
@@ -153,8 +173,9 @@ header {
     background: #e68900;
 }
 
-.catergory {
-    color: #FFC000;
+.category {
+    display: block;
+    color: #808080;
     font-weight: bold;
     font-size: 24px;
     text-align: center;
@@ -217,23 +238,13 @@ header {
     color: #000000;
 }
 
-
-/*11111*/
-/*11111*/
 .seasonal-header {
     text-align: left;
     padding: 20px;
     margin: 20px 0;
 }
 
-.seasonal-header .category {
-    font-size: 24px;
-    color: black;
-    font-weight: bold;
-}
-
 * {box-sizing: border-box;}
-body {font-family: Verdana, sans-serif;}
 .mySlides {display: none;}
 img {vertical-align: middle;}
 

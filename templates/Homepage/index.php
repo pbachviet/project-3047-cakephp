@@ -52,18 +52,13 @@
         <section class="hero">
             <h1>Your favourite snacks, delivered fast</h1>
             <p>Browse the menu, add to cart, and checkout — all in your browser.</p>
+            <button>Shop Now!</button>
         </section>
 
 
-        <!--  1111 -->
-        <!--  1111 -->
-        <!--  1111 -->
         <div class="seasonal-header">
             <span class="category">NEW PRODUCTS</span>
         </div>
-
-
-        <!--  1111 -->
 
         <div class="slideshow-container">
 
@@ -84,7 +79,6 @@
 
 
         </div>
-
 
         <div style="text-align:center">
             <span class="dot"></span>
@@ -115,12 +109,9 @@
 
         </script>
 
-        <br>
+        <hr class="hr">
 
-
-
-
-<div class="best-seller">
+        <div class="best-seller">
             <span class="category">BEST SELLERS</span>
         </div>
 
@@ -144,6 +135,8 @@
                 <button>Add to Cart</button>
             </div>
         </section>
+
+        <hr class="hr">
 
         <section class="shop-by-category">
             <span class="category">SHOP BY CATEGORY</span>
