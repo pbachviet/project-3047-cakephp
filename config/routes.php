@@ -64,8 +64,10 @@ return function (RouteBuilder $routes): void {
 
     
         $builder->prefix('Admin', function (RouteBuilder $routes){
-            $routes->connect('/', ['controller' => 'Admin', 'action' => 'login']);
+            $routes->connect('/login', ['controller' => 'Admin', 'action' => 'login']);
+            $routes->connect('/', ['controller' => 'Admin', 'action' => 'index']); 
         });
+        
         /*
          * Connect catchall routes for all controllers.
          *
