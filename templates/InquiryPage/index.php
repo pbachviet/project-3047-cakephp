@@ -24,8 +24,38 @@
 
     <div class = "Inquiry Form" ?>
       <div class = "Inquiry Form for user"?>
-
-      
+      <?= $this->Form->create() ?>
+      <?= $this->Form->control('username', [
+        'type' => 'text',
+        'label' => 'Your name',
+        'placeholder'=>'please enter your name',
+        'class'=>'form-control'
+      ]) 
+      ?>
+      <?= $this->Form->control('email', [
+        'type' => 'text',
+        'label' => 'Your Email',
+        'placeholder'=>'please enter your email',
+        'class'=>'form-control'
+      ]) 
+      ?>
+      <?= $this->Form->control('phone', [
+        'type' => 'tel',
+        'label' => 'Your phone number',
+        'placeholder'=>'please enter your phone number',
+        'class'=>'form-control'
+      ]) 
+      ?>
+      <?= $this->Form->control('inquiry', [
+        'type' => 'text',
+        'label' => 'Your request',
+        'placeholder'=>'please speak out your thought',
+        'class'=>'form-control'
+      ]) 
+      ?>
+      </fieldset>
+      <?= $this->Form->button(__('Submit')) ?>
+      <?= $this->Form->end() ?>
       </div>
     </div>
 
