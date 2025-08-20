@@ -62,6 +62,10 @@ return function (RouteBuilder $routes): void {
          */
         $builder->connect('/pages/*', 'Pages::display');
 
+    
+        $builder->prefix('Admin', function (RouteBuilder $routes){
+            $routes->connect('/', ['controller' => 'Admin', 'action' => 'login']);
+        });
         /*
          * Connect catchall routes for all controllers.
          *

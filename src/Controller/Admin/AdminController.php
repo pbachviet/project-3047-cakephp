@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Controller;
+namespace App\Controller\Admin;
 
+use App\Controller\AppController;
+use Cake\Event\EventInterface; 
 /**
  * Admin Controller
  *
@@ -98,16 +100,28 @@ class AdminController extends AppController
         return $this->redirect(['action' => 'index']);
     }
 
-    //Login
+    public function beforeFilter(EventInterface $event): void
+    {
+      parent::beforeFilter($event);
+      $this->Authentication->addUnauthenticatedActions(['login']);  
+    }
+
+    public function initialize(): void
+{
+    parent::initialize();
+    $this->loadComponent('Authentication.Authentication');  
+}
+
     public function login(){
+
         $this->request->allowMethod(['get', 'post']);
     $result = $this->Authentication->getResult();
     // regardless of POST or GET, redirect if user is logged in
     if ($result && $result->isValid()) {
         // redirect to /articles after login success
         $redirect = $this->request->getQuery('redirect', [
-            'controller' => 'Articles',
-            'action' => 'index',
+            'controller' => 'Admin',
+            'action' => 'messages',
         ]);
 
         return $this->redirect($redirect);
@@ -118,4 +132,5 @@ class AdminController extends AppController
     }
 
     }
+
 }
