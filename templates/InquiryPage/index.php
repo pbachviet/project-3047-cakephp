@@ -15,12 +15,51 @@
         <link rel="stylesheet" href="webroot/css/homepagestyle.css">
     </head>
     <style>
+
       </style>
 <body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="">
+        <?= $this->Html->image('saltynsnacklogo.png', ['alt' => 'SnackShop Logo', 'width' => '50', 'height' => '50']) ?>
+        <span class="tag">Snack & Bold</span>
+      </a>
+      
+      <div class="cs-ul-wrapper">
+        <ul id="cs-expanded" class="cs-ul" aria-expanded="false">
+          <li class="cs-li">
+            <a href="" class="cs-li-link">
+                                FIND OUT MORE
+                            </a>
+                        </li>
+                        <li class="cs-li">
+                            <a href="" class="cs-li-link">
+                                PRODUCTS
+                            </a>
+                        </li>
+                        <li class="cs-li">
+                            <a href="" class="cs-li-link">
+                                CONTACT US
+                            </a>
+                        </li>
+                    </ul>
+                </div>
 
-    <h1 style = "color:black; font-family:Apple Chancery;">Welcome To the Inquiry Page</h1>
-    <p  style = "color:black; font-family:Apple Chancery; font-size: 25px">Your ideas are really important to us</p>
-    <p  style = "color:black; font-family:Apple Chancery; font-size: 25px">Please communicate with us</p>
+                <form>
+                    <div class="search">
+                        <span class="search-icon material-symbols-outlined">search</span>
+                        <input class="search-input" type="search" placeholder="Search for any product">
+                    </div>
+                </form>
+
+            </div>
+        </header>
+
+<section class="hero">
+  <h1 style = "color:gold; font-family:Apple Chancery;">Welcome To the Inquiry Page</h1>
+  <p  style = "color:gold; font-family:Apple Chancery; font-size: 25px">Your ideas are really important to us</p>
+  <p  style = "color:gold; font-family:Apple Chancery; font-size: 25px">Please communicate with us</p>
+</section>
 
     <div class = "Inquiry Form" ?>
       <div class = "Inquiry Form for user"?>
