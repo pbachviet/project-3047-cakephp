@@ -29,31 +29,30 @@
         <ul id="cs-expanded" class="cs-ul" aria-expanded="false">
           <li class="cs-li">
             <a href="" class="cs-li-link">
-                                FIND OUT MORE
-                            </a>
-                        </li>
-                        <li class="cs-li">
-                            <a href="" class="cs-li-link">
-                                PRODUCTS
-                            </a>
-                        </li>
-                        <li class="cs-li">
-                            <a href="" class="cs-li-link">
-                                CONTACT US
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+              FIND OUT MORE
+            </a>
+          </li>
+          <li class="cs-li">
+            <a href="" class="cs-li-link">
+              PRODUCTS
+            </a>
+          </li>
+          <li class="cs-li">
+            <a href="" class="cs-li-link">
+               CONTACT US
+              </a>
+            </li>
+          </ul>
+        </div>
 
-                <form>
-                    <div class="search">
-                        <span class="search-icon material-symbols-outlined">search</span>
-                        <input class="search-input" type="search" placeholder="Search for any product">
-                    </div>
-                </form>
-
-            </div>
-        </header>
+        <form>
+          <div class="search">
+            <span class="search-icon material-symbols-outlined">search</span>
+            <input class="search-input" type="search" placeholder="Search for any product">
+          </div>
+        </form>
+      </div>
+    </header>
 
 <section class="hero">
   <h1 style = "color:gold; font-family:Apple Chancery;">Welcome To the Inquiry Page</h1>
