@@ -32,6 +32,8 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <body>
 
+
+<!-- 导航页 -->
 <header>
     <div class="nav">
         <a class="logo" href="">
@@ -67,6 +69,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <div class="container mt-4">
     <h2>Inquiry Store Page</h2>
 
+
     <table class="table table-striped">
         <thead>
         <tr>
@@ -78,6 +81,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </tr>
         </thead>
         <tbody>
+
         <!-- No data available -->
         <tr>
             <td colspan="5" class="text-center">No data available.</td>
@@ -89,7 +93,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 
 
-
+<!-- 尾页 -->
 <footer class="footer">
     <div class="footer-container text-center">
         <p>© 2025 Snack & Bold. All rights reserved.</p>
@@ -129,9 +133,14 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 
 
+
+
+
+
+
 <style>
     :root{
-        --bg:#0b0f14;--text:#eef2f7;--muted:#9fb0c3;--brand:#7c5cff;--brand-2:#65e5a2;--danger:#ff6b6b;--line:#202a35;
+        --bg:#0b0f14;--text: #0e0000;--muted:#9fb0c3;--brand:#7c5cff;--brand-2:#65e5a2;--danger:#ff6b6b;--line:#202a35;
     }
     *{box-sizing:border-box}
     html,body{
