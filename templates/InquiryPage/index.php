@@ -12,11 +12,11 @@
 
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=search" />
-        <link rel="stylesheet" href="webroot/css/inquirypagestyle.css">
+        <link rel="stylesheet" href="webroot/css/InquiryPage.css">
     </head>
 
 
-<body>
+
   <header>
     <div class="nav">
       <a class="logo" href="">
@@ -53,49 +53,42 @@
       </div>
     </header>
 
-<section class="hero">
+<body>
+  <section class="hero">
     <h1>Welcome To the Inquiry Page</h1>
     <p>Your ideas are really important to us</p>
     <p>Please communicate with us</p>
-</section>
+  </section>
 
-<div class = "Inquiry_Form" ?>
-  <div class = "Inquiry_Text"?>
+<div class = "InquiryForm" ?>
+  <div class = "InquiryText"?>
     <?= $this->Form->create() ?>
     <?= $this->Form->control('username', [
       'type' => 'text',
       'label' => 'Your name',
       'placeholder'=>'please enter your name',
       'class'=>'form-control'
-      ]) 
-      ?>
+      ]) ?>
       <?= $this->Form->control('email', [
         'type' => 'text',
         'label' => 'Your Email',
         'placeholder'=>'please enter your email',
         'class'=>'form-control'
-      ]) 
-      ?>
-      <?= $this->Form->control('phone', [
-        'type' => 'tel',
-        'label' => 'Your phone number',
-        'placeholder'=>'please enter your phone number',
-        'class'=>'form-control'
-      ]) 
-      ?>
-      <?= $this->Form->control('inquiry', [
-        'type' => 'text',
-        'label' => 'Your request',
-        'placeholder'=>'please speak out your thought',
-        'class'=>'form-control'
-      ]) 
-      ?>
-      </fieldset>
-      <?= $this->Form->button(__('Submit')) ?>
-      <?= $this->Form->end() ?>
-      </div>
-    </div>
-
-
-
-</body>
+        ]) ?>
+        <?= $this->Form->control('phone', [
+          'type' => 'tel',
+          'label' => 'Your phone number',
+          'placeholder'=>'please enter your phone number',
+          'class'=>'form-control'
+          ]) ?>
+          <?= $this->Form->control('inquiry', [
+            'type' => 'text',
+            'label' => 'Your request',
+            'placeholder'=>'please speak out your thought',
+            'class'=>'form-control'
+            ]) ?>
+            <?= $this->Form->button(__('Submit')) ?> 
+            <?= $this->Form->end() ?>
+            </div>
+          </div>
+    </body>
