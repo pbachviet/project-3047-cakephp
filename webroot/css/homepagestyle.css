@@ -234,8 +234,15 @@ header {
     color: #FFC000;
 }
 
-.login {
-    color: #000000;
+.login-button {
+    background: #ff9800;
+    border: none;
+    border-radius: 4px; 
+    cursor: pointer;    
+    font-size: medium;
+}
+.login-button:hover {
+    background: #de8806;
 }
 
 .seasonal-header {

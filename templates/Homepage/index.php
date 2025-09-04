@@ -32,12 +32,15 @@
                             </a>
                         </li>
                         <li class="cs-li">
-                            <a href="../InquiryPage/index.php" class="cs-li-link">
+                            <!-- <a href="../InquiryPage/index.php" class="cs-li-link"> -->
+                            <a href="../inquirypage/" class="cs-li-link">
                                 CONTACT US
                             </a>
                         </li>
                     </ul>
                 </div>
+
+                <button class="login-button">Login</button>
 
                 <form>
                     <div class="search">
