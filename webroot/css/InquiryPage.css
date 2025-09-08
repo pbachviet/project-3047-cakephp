@@ -1,0 +1,32 @@
+
+
+/* Header/Blog Title */
+
+
+/*The Text in inquiry*/
+
+.hero h1{
+    color:gold; 
+    font-family: Apple Chancery;
+    font-size: 30px;
+}
+
+.hero p{
+    color:gold; 
+    font-family: Apple Chancery;
+    font-size: 25px;
+}
+
+
+.InquiryForm{
+    color:brown;
+    font-family: Arial;
+    font-size: 15px;
+    background-color: blanchedalmond;
+}
+
+.InquiryForm .InquiryText label { 
+  color: #a54623;
+  font-family: Lobster;
+  font-size: 20px;
+}

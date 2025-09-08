@@ -4,7 +4,7 @@ namespace App\Controller;
 
 use App\Controller\AppController;
 
-class InquiryStorePageController extends AppController{
+class UploadNewProductsPageController extends AppController{
 
     public function index(){
 

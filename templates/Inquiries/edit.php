@@ -37,3 +37,30 @@
         </div>
     </div>
 </div>
+
+
+
+<style>
+    /* 表单标题 */
+    .inquiries.form.content legend {
+        color: black !important;
+    }
+
+    /* 所有 label */
+    .inquiries.form.content label {
+        color: black !important;
+    }
+
+    /* 输入框文字 */
+    /* 输入框文字 */
+    .inquiries.form.content input,
+    .inquiries.form.content textarea,
+    .inquiries.form.content select {
+        color: black !important;
+    }
+
+    /* 按钮文字 */
+    .inquiries.form.content button {
+        color: white !important; /* 按钮文字白色更明显 */
+    }
+</style>

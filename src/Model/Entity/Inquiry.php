@@ -39,5 +39,7 @@ class Inquiry extends Entity
         'email' => true,
         'user_id' => true,
         'user' => true,
+        'user_name' => true,
     ];
 }
+

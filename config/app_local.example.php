@@ -47,10 +47,20 @@ return [
              */
             //'port' => 'non_standard_port_number',
 
-            'username' => 'my_app',
-            'password' => 'secret',
+//            'username' => 'my_app',
+//            'password' => 'secret',
+//
+//            'database' => 'my_app',
 
-            'database' => 'my_app',
+
+//11
+            'username' => 'root',
+            'password' => 'root',
+
+            'database' => 'cake2',
+
+
+
             /*
              * If not using the default 'public' schema with the PostgreSQL driver
              * set it here.
