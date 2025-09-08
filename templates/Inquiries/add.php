@@ -52,6 +52,8 @@
     }
 
     /* 按钮文字和背景 */
+
+    /* 按钮文字和背景 */
     .inquiries.form.content button {
         color: white !important;           /* 文字白色 */
         background-color: #007bff !important; /* 蓝色按钮背景 */

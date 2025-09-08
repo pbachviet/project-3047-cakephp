@@ -52,6 +52,7 @@
     }
 
     /* 输入框文字 */
+    /* 输入框文字 */
     .inquiries.form.content input,
     .inquiries.form.content textarea,
     .inquiries.form.content select {
