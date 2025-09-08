@@ -1,6 +1,6 @@
-:root{
+/* :root{
 --bg:#0b0f14;--text:#eef2f7;--muted:#9fb0c3;--brand:#7c5cff;--brand-2:#65e5a2;--danger:#ff6b6b;--line:#202a35;
-}
+} */
 *{box-sizing:border-box}
 html,body{
     height:100%; 
@@ -234,8 +234,15 @@ header {
     color: #FFC000;
 }
 
-.login {
-    color: #000000;
+.login-button {
+    background: #ff9800;
+    border: none;
+    border-radius: 4px; 
+    cursor: pointer;    
+    font-size: medium;
+}
+.login-button:hover {
+    background: #de8806;
 }
 
 .seasonal-header {
@@ -289,7 +296,6 @@ img {vertical-align: middle;}
     from {opacity: .4}
     to {opacity: 1}
 }
-
 
 .snack-slide img {
     display: block;
