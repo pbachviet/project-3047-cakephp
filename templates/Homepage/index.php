@@ -32,12 +32,15 @@
                             </a>
                         </li>
                         <li class="cs-li">
+                            <!-- <a href="../InquiryPage/index.php" class="cs-li-link"> -->
                             <a href="../inquirypage/" class="cs-li-link">
                                 CONTACT US
                             </a>
                         </li>
                     </ul>
                 </div>
+
+                <button class="login-button">Login</button>
 
                 <form>
                     <div class="search">
@@ -154,7 +157,7 @@
                  <nav class="footer-nav">
                     <a href="">Privacy Policy</a>
                     <a href="">Terms of Service</a>
-                    <a href="../inquirypage/">Contact</a>
+                    <a href="../InquiryPage/index.php">Contact</a>
                 </nav>
 
                 <div class="footer-social">
