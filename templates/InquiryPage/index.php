@@ -56,6 +56,12 @@
     </div>
 </div>
 
+
+
+<!--<div class = "g-recaptcha" data-sitekey="--><?php //=Configure::read('Recaptcha.SiteKey')?><!--"></div>-->
+
+
+
 <!-- Bootstrap 5 JS & dependencies -->
 <!-- Bootstrap 5 JS & dependencies -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
