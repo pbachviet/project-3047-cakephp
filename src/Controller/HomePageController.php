@@ -22,7 +22,7 @@ class HomepageController extends AppController
     public function index()
     {
         $this->viewBuilder()->setLayout('ajax');
-        $this->set('title', '首页');
+        $this->set('title', 'home');
 
         $products = TableRegistry::getTableLocator()->get('Products');
         $newProducts = $products->find('all')->orderByDesc('created_at')->limit(3);
