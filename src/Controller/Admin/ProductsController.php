@@ -11,7 +11,7 @@ use App\Controller\Admin\AppController as BaseAppController;
  * @property \App\Model\Table\ProductsTable   $Products
  * @property \App\Model\Table\CategoriesTable $Categories
  */
-class ProductsController extends BaseAppController
+class ProductsController extends AppController
 {
     /** Primary model for this controller (replaces loadModel in v5) */
     protected string $modelClass = 'Products';

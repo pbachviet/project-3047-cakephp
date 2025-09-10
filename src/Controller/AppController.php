@@ -6,33 +6,20 @@ namespace App\Controller;
 use Cake\Controller\Controller;
 use Cake\Event\EventInterface;
 
-/**
- * Application base controller (non-prefixed).
- * All controllers without a prefix extend this.
- */
 class AppController extends Controller
 {
     public function initialize(): void
     {
         parent::initialize();
-
-<<<<<<< HEAD
-        // Load anything you want app-wide.
-        // $this->loadComponent('RequestHandler');
+        
         $this->loadComponent('Flash');
-=======
 
-        // Force authentication for all /admin routes
-        $this->Authentication->addUnauthenticatedActions(['login']);
->>>>>>> origin/main
+        $this->viewBuilder()->setLayout('default');
     }
 
-    public function beforeFilter(EventInterface $event): void
+    public function beforeRender(EventInterface $event)
     {
-        parent::beforeFilter($event);
-        // Put global allow/deny rules here if you want.
+        // expose the logged-in user (if any) to views
+        $this->set('identity', $this->request->getAttribute('identity'));
     }
 }
-
-
-    
