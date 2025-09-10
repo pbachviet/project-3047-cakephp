@@ -18,7 +18,19 @@ class InquiriesController extends AppController
 
     public function view($id = null)
     {
-        $inquiry = $this->fetchTable('Inquiries')->get($id);
+        if (!$id) {
+            throw new NotFoundException(__('Inquiry ID is required.'));
+        }
+
+        // If you want related tables (like Users), add them in 'contain'
+        $inquiry = $this->fetchTable('Inquiries')->get($id, [
+            'contain' => ['Users'], // optional
+        ]);
+
+        if (!$inquiry) {
+            throw new NotFoundException(__('Inquiry not found.'));
+        }
+
         $this->set(compact('inquiry'));
     }
 
