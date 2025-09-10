@@ -16,9 +16,15 @@ class AppController extends Controller
     {
         parent::initialize();
 
+<<<<<<< HEAD
         // Load anything you want app-wide.
         // $this->loadComponent('RequestHandler');
         $this->loadComponent('Flash');
+=======
+
+        // Force authentication for all /admin routes
+        $this->Authentication->addUnauthenticatedActions(['login']);
+>>>>>>> origin/main
     }
 
     public function beforeFilter(EventInterface $event): void
@@ -27,3 +33,6 @@ class AppController extends Controller
         // Put global allow/deny rules here if you want.
     }
 }
+
+
+    
