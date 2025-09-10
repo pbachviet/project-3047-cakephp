@@ -75,8 +75,8 @@ return function (RouteBuilder $routes): void {
         ]);
 
         $builder->prefix('Admin', function (\Cake\Routing\RouteBuilder $routes): void {
-            $routes->connect('/',      ['controller' => 'Admin', 'action' => 'index']); // /admin
-            
+            $routes->connect('/login', ['controller' => 'Admin', 'action' => 'login']);
+            $routes->connect('/', ['controller' => 'Admin', 'action' => 'index']);
             $routes->fallbacks();
         });
 
