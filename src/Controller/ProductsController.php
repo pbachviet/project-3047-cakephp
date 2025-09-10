@@ -48,18 +48,18 @@ class ProductsController extends AppController
         $product = $this->Products->newEmptyEntity();
         if ($this->request->is('post')) {
             $product = $this->Products->patchEntity($product, $this->request->getData());
-            $file = $this->request->getData('product_picture');   // UploadedFile 对象
+            $file = $this->request->getData('product_picture');
             if ($file && $file->getError() === UPLOAD_ERR_OK) {
                 $ext     = pathinfo($file->getClientFilename(), PATHINFO_EXTENSION);
-                $newName = uniqid('img_') . '.' . $ext;      // 唯一文件名
+                $newName = uniqid('img_') . '.' . $ext;
                 $target  = WWW_ROOT . 'img' . DS . 'uploads' . DS . $newName;
 
-                // 目录不存在就创建
+
                 if (!file_exists(dirname($target))) {
                     mkdir(dirname($target), 0755, true);
                 }
-                $file->moveTo($target);                      // 移动文件
-                $product->image_url = 'uploads/' . $newName;       // 存相对路径到字段
+                $file->moveTo($target);
+                $product->image_url = 'uploads/' . $newName;
             }
             if ($this->Products->save($product)) {
                 $this->Flash->success(__('The product has been saved.'));
@@ -85,18 +85,18 @@ class ProductsController extends AppController
         if ($this->request->is(['patch', 'post', 'put'])) {
             $product = $this->Products->patchEntity($product, $this->request->getData());
 
-            $file = $this->request->getData('product_picture');   // UploadedFile 对象
+            $file = $this->request->getData('product_picture');
             if ($file && $file->getError() === UPLOAD_ERR_OK) {
                 $ext     = pathinfo($file->getClientFilename(), PATHINFO_EXTENSION);
-                $newName = uniqid('img_') . '.' . $ext;      // 唯一文件名
+                $newName = uniqid('img_') . '.' . $ext;
                 $target  = WWW_ROOT . 'img' . DS . 'uploads' . DS . $newName;
 
-                // 目录不存在就创建
+
                 if (!file_exists(dirname($target))) {
                     mkdir(dirname($target), 0755, true);
                 }
-                $file->moveTo($target);                      // 移动文件
-                $product->image_url = 'uploads/' . $newName;       // 存相对路径到字段
+                $file->moveTo($target);
+                $product->image_url = 'uploads/' . $newName;
             }
             if ($this->Products->save($product)) {
                 $this->Flash->success(__('The product has been saved.'));
