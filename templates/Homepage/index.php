@@ -201,7 +201,7 @@
                     </a>
                 </li>
                 <li class="cs-li">
-                    <a href="../admin/products/" class="cs-li-link">
+                    <a href="../products/" class="cs-li-link">
                         PRODUCTS
                     </a>
                 </li>
