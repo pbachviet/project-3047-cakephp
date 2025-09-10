@@ -37,5 +37,9 @@ class AppView extends View
      */
     public function initialize(): void
     {
+        parent::initialize();
+
+        // Load helpers
+        $this->loadHelper('Authentication.Identity');
     }
 }

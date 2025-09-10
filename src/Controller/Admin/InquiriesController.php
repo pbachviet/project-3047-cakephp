@@ -1,0 +1,64 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controller\Admin;
+
+use App\Controller\AppController;
+
+class InquiriesController extends AppController
+{
+    public function index()
+    {
+        $this->paginate = [
+            'limit' => 10,
+        ];
+        $inquiries = $this->paginate($this->fetchTable('Inquiries'));
+        $this->set(compact('inquiries'));
+    }
+
+    public function view($id = null)
+    {
+        $inquiry = $this->fetchTable('Inquiries')->get($id);
+        $this->set(compact('inquiry'));
+    }
+
+    public function add()
+    {
+        $inquiry = $this->fetchTable('Inquiries')->newEmptyEntity();
+        if ($this->request->is('post')) {
+            $inquiry = $this->fetchTable('Inquiries')->patchEntity($inquiry, $this->request->getData());
+            if ($this->fetchTable('Inquiries')->save($inquiry)) {
+                $this->Flash->success(__('The inquiry has been saved.'));
+                return $this->redirect(['action' => 'index']);
+            }
+            $this->Flash->error(__('Unable to add inquiry.'));
+        }
+        $this->set(compact('inquiry'));
+    }
+
+    public function edit($id = null)
+    {
+        $inquiry = $this->fetchTable('Inquiries')->get($id);
+        if ($this->request->is(['post', 'put', 'patch'])) {
+            $inquiry = $this->fetchTable('Inquiries')->patchEntity($inquiry, $this->request->getData());
+            if ($this->fetchTable('Inquiries')->save($inquiry)) {
+                $this->Flash->success(__('The inquiry has been updated.'));
+                return $this->redirect(['action' => 'index']);
+            }
+            $this->Flash->error(__('Unable to update inquiry.'));
+        }
+        $this->set(compact('inquiry'));
+    }
+
+    public function delete($id = null)
+    {
+        $this->request->allowMethod(['post', 'delete']);
+        $inquiry = $this->fetchTable('Inquiries')->get($id);
+        if ($this->fetchTable('Inquiries')->delete($inquiry)) {
+            $this->Flash->success(__('The inquiry has been deleted.'));
+        } else {
+            $this->Flash->error(__('Unable to delete inquiry.'));
+        }
+        return $this->redirect(['action' => 'index']);
+    }
+}

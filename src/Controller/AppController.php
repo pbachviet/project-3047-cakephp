@@ -38,25 +38,27 @@ class AppController extends Controller
      *
      * @return void
      */
-  public function initialize(): void
-{
-    parent::initialize();
-    $this->loadComponent('Flash');
-}
-
-public function beforeFilter(EventInterface $event): void
+    public function initialize(): void
     {
-        parent::beforeFilter($event);
-        // for all controllers in our application, make index and view
-        // actions public, skipping the authentication check
+        parent::initialize();
+        $this->loadComponent('Authentication.Authentication');
+
+
+        // Force authentication for all /admin routes
+        $this->Authentication->addUnauthenticatedActions(['login']);
     }
 
-
-   public function beforeRender(\Cake\Event\EventInterface $event)
+    public function beforeFilter(\Cake\Event\EventInterface $event)
     {
-        parent::beforeRender($event);
+        parent::beforeFilter($event);
 
+        // If not logged in → redirect to /login
+        $result = $this->Authentication->getResult();
+        if (!$result->isValid() && $this->request->getParam('action') !== 'login') {
+            return $this->redirect('/login');
+        }
+    }
 }
-}
+
 
     
