@@ -201,7 +201,7 @@
                     </a>
                 </li>
                 <li class="cs-li">
-                    <a href="../products/" class="cs-li-link">
+                    <a href="../admin/products/" class="cs-li-link">
                         PRODUCTS
                     </a>
                 </li>
@@ -213,7 +213,11 @@
             </ul>
         </div>
 
-        <button class="login-button" href="../login/">Login</button>
+        <button class="login-button">
+            <a href="../admin/login/" class="cs-li-link">
+                Login
+            </a>
+        </button>
 
         <form>
             <div class="search">

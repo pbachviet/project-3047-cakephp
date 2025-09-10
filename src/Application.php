@@ -88,29 +88,32 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
             'queryParam' => 'redirect',
         ]);
 
-        // ✅ Backwards-compatible field mapping
+        // Common field mapping
         $fields = [
             'username' => 'email',
             'password' => 'password',
         ];
 
-        // Identifier (use your Admins model)
-        $service->loadIdentifier('Authentication.Password', [
-            'fields'   => $fields,
-            'resolver' => [
-                'className' => 'Authentication.Orm',
-                'userModel' => 'Admin',
-            ],
-        ]);
-
-        // Authenticators
+        // Session authenticator (no identifier needed)
         $service->loadAuthenticator('Authentication.Session');
+
+        // Form authenticator with identifier config
         $service->loadAuthenticator('Authentication.Form', [
-            'fields'   => $fields,
+            'fields' => $fields,
             'loginUrl' => '/login',
+            'identifier' => [
+                'Authentication.Password' => [
+                    'fields' => $fields,
+                    'resolver' => [
+                        'className' => 'Authentication.Orm',
+                        'userModel' => 'Admin',
+                    ],
+                ],
+            ],
         ]);
 
         return $service;
     }
+
 
 }
