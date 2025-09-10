@@ -23,7 +23,7 @@ $count = is_countable($inquiries) ? count($inquiries) : (is_object($inquiries) &
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
-    <a class="navbar-brand" href="#"><i class="fas fa-shield-alt me-2"></i> Admin Panel</a>
+    <a class="navbar-brand" href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'index']) ?>"><i class="fas fa-shield-alt me-2"></i> Admin Panel</a>
     <div class="navbar-nav ms-auto">
       <span class="navbar-text me-3">
         <i class="fas fa-user-circle me-1"></i>

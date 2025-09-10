@@ -4,12 +4,11 @@
  *
  * @var \App\View\AppView $this
  */
-$this->assign('title', 'Admin Dashboard'); // ✅ Fixes the $title warning
+$this->assign('title', 'Admin Dashboard'); 
 
 // Safe, friendly welcome name
 $email = $this->Identity?->get('email') ?? 'Administrator';
 
-// Optional stats if you set them in the controller
 $productsCount  = isset($productsCount)  ? (int)$productsCount  : null;
 $inquiriesCount = isset($inquiriesCount) ? (int)$inquiriesCount : null;
 ?>

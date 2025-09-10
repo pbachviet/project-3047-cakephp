@@ -19,8 +19,12 @@ class AdminController extends AppController
      */
     public function index()
     {
-        // Example admin dashboard
         $this->set('user', $this->request->getAttribute('identity'));
+        $productsCount  = $this->fetchTable('Products')->find()->count();
+        $inquiriesCount = $this->fetchTable('Inquiries')->find()->count();
+
+        $this->set(compact('productsCount', 'inquiriesCount'));
+
     }
 
     /**
