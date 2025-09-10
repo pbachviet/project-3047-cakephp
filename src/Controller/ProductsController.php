@@ -139,4 +139,73 @@ class ProductsController extends AppController
 
         return $this->redirect(['action' => 'index']);
     }
+
+
+    public function addToCart($id = null)
+    {
+        $product = $this->Products->get($id);
+        $cart = $this->getRequest()->getSession()->read('Cart') ?: [];
+
+        if (isset($cart[$id])) {
+            $cart[$id]['quantity'] += 1;
+        } else {
+            $cart[$id] = [
+                'product_name' => $product->product_name,
+                'price' => $product->price,
+                'quantity' => 1,
+                'image_url' => $product->image_url
+            ];
+        }
+
+        $this->getRequest()->getSession()->write('Cart', $cart);
+        $this->Flash->success($product->product_name . ' added to cart.');
+        return $this->redirect($this->referer());
+    }
+
+    public function viewCart()
+    {
+        $cart = $this->getRequest()->getSession()->read('Cart') ?: [];
+        $this->set(compact('cart'));
+    }
+
+    public function removeFromCart($id)
+    {
+        $cart = $this->getRequest()->getSession()->read('Cart') ?: [];
+        if (isset($cart[$id])) {
+            unset($cart[$id]);
+            $this->getRequest()->getSession()->write('Cart', $cart);
+            $this->Flash->success('Product removed from cart.');
+        }
+        return $this->redirect(['action' => 'viewCart']);
+    }
+
+    public function updateCart()
+    {
+        if ($this->request->is('post')) {
+            $cart = $this->getRequest()->getSession()->read('Cart') ?: [];
+            foreach ($this->request->getData('quantity') as $id => $qty) {
+                if (isset($cart[$id])) {
+                    $cart[$id]['quantity'] = max(1, (int)$qty);
+                }
+            }
+            $this->getRequest()->getSession()->write('Cart', $cart);
+            $this->Flash->success('Cart updated.');
+        }
+        return $this->redirect(['action' => 'viewCart']);
+    }
+
+    public function checkout()
+    {
+        $cart = $this->getRequest()->getSession()->read('Cart') ?: [];
+        if (empty($cart)) {
+            $this->Flash->error('Your cart is empty.');
+            return $this->redirect(['action' => 'index']);
+        }
+
+        // Example: just clear the cart after "checkout"
+        $this->getRequest()->getSession()->delete('Cart');
+        $this->Flash->success('Thank you for your purchase!');
+        return $this->redirect(['action' => 'index']);
+    }
+
 }
