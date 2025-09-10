@@ -32,7 +32,6 @@
 <!--                            </a>-->
 <!--                        </li>-->
 <!--                        <li class="cs-li">-->
-<!--                            <!-- <a href="../InquiryPage/index.php" class="cs-li-link"> -->-->
 <!--                            <a href="../inquirypage/" class="cs-li-link">-->
 <!--                                CONTACT US-->
 <!--                            </a>-->
@@ -202,12 +201,11 @@
                     </a>
                 </li>
                 <li class="cs-li">
-                    <a href="" class="cs-li-link">
+                    <a href="../products/" class="cs-li-link">
                         PRODUCTS
                     </a>
                 </li>
                 <li class="cs-li">
-                    <!-- <a href="../InquiryPage/index.php" class="cs-li-link"> -->
                     <a href="../inquirypage/" class="cs-li-link">
                         CONTACT US
                     </a>
@@ -215,7 +213,7 @@
             </ul>
         </div>
 
-        <button class="login-button">Login</button>
+        <button class="login-button" href="../login/">Login</button>
 
         <form>
             <div class="search">
@@ -320,14 +318,14 @@
 
 <hr class="hr">
 
-<section class="shop-by-category">
+<!-- <section class="shop-by-category">
     <span class="category">SHOP BY CATEGORY</span>
 
     <div class="">
 
     </div>
 
-</section>
+</section> -->
 
 <footer class="footer">
     <div class="footer-container">
@@ -336,7 +334,7 @@
         <nav class="footer-nav">
             <a href="">Privacy Policy</a>
             <a href="">Terms of Service</a>
-            <a href="../InquiryPage/index.php">Contact</a>
+            <a href="../inquirypage/">Contact</a>
         </nav>
 
         <div class="footer-social">

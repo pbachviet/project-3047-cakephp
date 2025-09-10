@@ -5,50 +5,57 @@
  * @var iterable<\App\Model\Entity\Product> $products
  */
 ?>
-<div class="products index content">
-    <?= $this->Html->link(__('New Product'), ['action' => 'add'], ['class' => 'button float-right']) ?>
+
+<head>
+    <?= $this->Html->charset() ?>
+    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake', 'home', 'homepagestyle', 'productlist']) ?>
+    <?= $this->Html->script('script') ?>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=search" />
+    <link rel="stylesheet" href="webroot/css/productlist.css">
+</head>
+
+<div class="products-index-content">
+    <?= $this->Html->link(__('New Product'), ['action' => 'add'], ['class' => 'btn-new-product']) ?>
     <h3><?= __('Products') ?></h3>
-    <div class="table-responsive">
-        <table>
-            <thead>
-            <tr>
-                <th><?= $this->Paginator->sort('product_id') ?></th>
-                <th><?= $this->Paginator->sort('category_id') ?></th>
-                <th><?= $this->Paginator->sort('product_name') ?></th>
-                <th><?= $this->Paginator->sort('price') ?></th>
-                <th><?= $this->Paginator->sort('image_url') ?></th>
-                <th><?= $this->Paginator->sort('sales') ?></th>
-                <th><?= $this->Paginator->sort('created_at') ?></th>
-                <th class="actions"><?= __('Actions') ?></th>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($products as $product): ?>
-                <tr>
-                    <td><?= $this->Number->format($product->product_id) ?></td>
-                    <td><?= $product->hasValue('category') ? $this->Html->link($product->category->category_name, ['controller' => 'Categories', 'action' => 'view', $product->category->category_id]) : '' ?></td>
-                    <td><?= h($product->product_name) ?></td>
-                    <td><?= $this->Number->format($product->price) ?></td>
-                    <td><?= $this->Html->image($product->image_url, ['alt' => $product->product_name, 'width' => '100px', 'height' => '100px']) ?></td>
-                    <td><?= $product->sales === null ? '' : $this->Number->format($product->sales) ?></td>
-                    <td><?= h($product->created_at) ?></td>
-                    <td class="actions">
-                        <?= $this->Html->link(__('View'), ['action' => 'view', $product->product_id]) ?>
-                        <?= $this->Html->link(__('Edit'), ['action' => 'edit', $product->product_id]) ?>
-                        <?= $this->Form->postLink(
-                            __('Delete'),
-                            ['action' => 'delete', $product->product_id],
-                            [
-                                'method' => 'delete',
-                                'confirm' => __('Are you sure you want to delete # {0}?', $product->product_id),
-                            ]
-                        ) ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+    <div class="card-container">
+        <?php foreach ($products as $product): ?>
+            <div class="product-card">
+                <div class="product-image">
+                    <?= $this->Html->image(
+                        $product->image_url,
+                        ['alt' => $product->product_name, 'width' => '200', 'height' => '200']
+                    ) ?>
+                </div>
+                <div class="product-info">
+                    <h4><?= h($product->product_name) ?></h4>
+                    <p><strong>Category:</strong>
+                        <?= $product->hasValue('category')
+                            ? $this->Html->link($product->category->category_name,
+                                ['controller' => 'Categories', 'action' => 'view', $product->category->category_id])
+                            : '—' ?>
+                    </p>
+                    <p><strong>Price:</strong> $<?= $this->Number->format($product->price) ?></p>
+                    <p><strong>Sales:</strong> <?= $product->sales === null ? '0' : $this->Number->format($product->sales) ?></p>
+                    <p><small>Added: <?= h($product->created_at) ?></small></p>
+                </div>
+                <div class="product-actions">
+                    <?= $this->Html->link(__('View'), ['action' => 'view', $product->product_id], ['class' => 'btn']) ?>
+                    <?= $this->Html->link(__('Edit'), ['action' => 'edit', $product->product_id], ['class' => 'btn']) ?>
+                    <?= $this->Form->postLink(
+                        __('Delete'),
+                        ['action' => 'delete', $product->product_id],
+                        [
+                            'class' => 'btn delete',
+                            'confirm' => __('Are you sure you want to delete # {0}?', $product->product_id),
+                        ]
+                    ) ?>
+                </div>
+            </div>
+        <?php endforeach; ?>
     </div>
+
     <div class="paginator">
         <ul class="pagination">
             <?= $this->Paginator->first('<< ' . __('first')) ?>
