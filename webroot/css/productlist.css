@@ -79,8 +79,7 @@
     background: #ff9800;
     border: none;
     float: right;
-    
-
+    text-decoration: none;
     padding: 6px 12px;
     border-radius: 6px;
     color: white;
@@ -122,4 +121,20 @@ body {
 .product-actions .btn {
     font-size: 1.7rem;  
     padding: 8px 14px;
+}
+
+.product-actions .btn-add-to-cart {
+    background: #ff9800;
+    border: none;
+    float: right;
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: white;
+    font-weight: bold;
+    transition: background 0.2s ease;
+}
+
+.product-actions .btn-add-to-cart:hover {
+    background-color: #ff9800;
 }

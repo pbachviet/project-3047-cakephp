@@ -17,8 +17,7 @@
 </head>
 
 <div class="products-index-content">
-    <?= $this->Html->link(__('New Product'), ['action' => 'add'], ['class' => 'btn-new-product']) ?>
-    <h3><?= __('Products') ?></h3>
+    <h3>Products</h3>
     <div class="card-container">
         <?php foreach ($products as $product): ?>
             <div class="product-card">
@@ -41,16 +40,7 @@
                     <p><small>Added: <?= h($product->created_at) ?></small></p>
                 </div>
                 <div class="product-actions">
-                    <?= $this->Html->link(__('View'), ['action' => 'view', $product->product_id], ['class' => 'btn']) ?>
-                    <?= $this->Html->link(__('Edit'), ['action' => 'edit', $product->product_id], ['class' => 'btn']) ?>
-                    <?= $this->Form->postLink(
-                        __('Delete'),
-                        ['action' => 'delete', $product->product_id],
-                        [
-                            'class' => 'btn delete',
-                            'confirm' => __('Are you sure you want to delete # {0}?', $product->product_id),
-                        ]
-                    ) ?>
+                    <?= $this->Html->link(__('Add to Cart'), ['action' => 'view', $product->product_id], ['class' => 'btn-add-to-cart']) ?>
                 </div>
             </div>
         <?php endforeach; ?>
