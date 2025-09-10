@@ -60,13 +60,26 @@ return function (RouteBuilder $routes): void {
         /*
          * ...and connect the rest of 'Pages' controller's URLs.
          */
-        $builder->connect('/pages/*', 'Pages::display');
+        // Map `/login` to the Admin login action
+        $builder->connect('/login', [
+            'prefix' => 'Admin',
+            'controller' => 'Admin',
+            'action' => 'login',
+        ]);
 
-    
-        $builder->prefix('Admin', function (RouteBuilder $routes){
-            $routes->connect('/login', ['controller' => 'Admin', 'action' => 'login']);
-            $routes->connect('/', ['controller' => 'Admin', 'action' => 'index']); 
+        // Map `/logout` too (optional, good practice)
+        $builder->connect('/logout', [
+            'prefix' => 'Admin',
+            'controller' => 'Admin',
+            'action' => 'logout',
+        ]);
+
+        $builder->prefix('Admin', function (\Cake\Routing\RouteBuilder $routes): void {
+            $routes->connect('/',      ['controller' => 'Admin', 'action' => 'index']); // /admin
+            
+            $routes->fallbacks();
         });
+
         
         /*
          * Connect catchall routes for all controllers.

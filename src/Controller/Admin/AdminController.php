@@ -19,10 +19,8 @@ class AdminController extends AppController
      */
     public function index()
     {
-        $query = $this->Admin->find();
-        $admin = $this->paginate($query);
-
-        $this->set(compact('admin'));
+        // Example admin dashboard
+        $this->set('user', $this->request->getAttribute('identity'));
     }
 
     /**
@@ -100,37 +98,46 @@ class AdminController extends AppController
         return $this->redirect(['action' => 'index']);
     }
 
+    public function initialize(): void
+    {
+        parent::initialize();
+        $this->loadComponent('Authentication.Authentication');
+    }
+
     public function beforeFilter(EventInterface $event): void
     {
-      parent::beforeFilter($event);
-      $this->Authentication->addUnauthenticatedActions(['login']);  
+        parent::beforeFilter($event);
+        // Allow unauthenticated access only to login
+        $this->Authentication->addUnauthenticatedActions(['login']);
     }
 
-    public function initialize(): void
-{
-    parent::initialize();
-    $this->loadComponent('Authentication.Authentication');  
-}
-
-    public function login(){
-
+    public function login()
+    {
         $this->request->allowMethod(['get', 'post']);
-    $result = $this->Authentication->getResult();
-    // regardless of POST or GET, redirect if user is logged in
-    if ($result && $result->isValid()) {
-        // redirect to /articles after login success
-        $redirect = $this->request->getQuery('redirect', [
-            'controller' => 'Admin',
-            'action' => 'messages',
-        ]);
+        $result = $this->Authentication->getResult();
 
-        return $this->redirect($redirect);
-    }
-    // display error if user submitted and authentication failed
-    if ($this->request->is('post') && !$result->isValid()) {
-        $this->Flash->error(__('Invalid username or password'));
+        if ($result && $result->isValid()) {
+            // Always redirect admins to /admin
+            return $this->redirect([
+                'prefix' => 'Admin',
+                'controller' => 'Admin',
+                'action' => 'index'
+            ]);
+        }
+
+        if ($this->request->is('post') && (!$result || !$result->isValid())) {
+            $this->Flash->error('Invalid email or password');
+        }
     }
 
+
+    public function logout()
+    {
+        $result = $this->Authentication->getResult();
+        if ($result && $result->isValid()) {
+            $this->Authentication->logout();
+        }
+        return $this->redirect('/admin/login');
     }
 
 }
