@@ -78,12 +78,12 @@
         overflow: hidden;
         box-shadow: 0 2px 6px rgba(0,0,0,0.1);
         font-size: 14px;
-        color: #212529; /* 字体统一黑色 */
+        color: #212529; 
         background: #fff;
     }
 
     .table-responsive table thead {
-        background: #0d6efd; /* Bootstrap 蓝 */
+        background: #0d6efd; 
         color: #fff;
         text-align: left;
     }
@@ -95,11 +95,11 @@
     }
 
     .table-responsive table tbody tr:nth-child(even) {
-        background: #f8f9fa; /* 隔行浅灰 */
+        background: #f8f9fa; 
     }
 
     .table-responsive table tbody tr:hover {
-        background: #e9f2ff; /* hover 浅蓝 */
+        background: #e9f2ff; 
         transition: background 0.2s ease;
     }
 
@@ -110,15 +110,15 @@
     }
 
     .table-responsive table td.actions a:first-child {
-        color: #0d6efd; /* View 蓝色 */
+        color: #0d6efd; 
     }
 
     .table-responsive table td.actions a:nth-child(2) {
-        color: #198754; /* Edit 绿色 */
+        color: #198754; 
     }
 
     .table-responsive table td.actions a:last-child {
-        color: #dc3545; /* Delete 红色 */
+        color: #dc3545; 
     }
 
 
@@ -132,7 +132,6 @@
 
 
 <style>
-    /* 针对你当前生成的 <a class="button float-right"> 精确覆盖为蓝色按钮 */
     a.button.float-right {
         display: inline-block;
         background-color: #007bff !important;

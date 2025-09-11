@@ -59,7 +59,6 @@
 </div>
 
 <style>
-    /* 整体容器美化 */
     .inquiries.view.content {
         background-color: #fdfdfd;
         padding: 20px;
@@ -68,7 +67,6 @@
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    /* 表格样式 */
     .inquiries.view.content table {
         width: 100%;
         border-collapse: collapse;
@@ -88,11 +86,10 @@
         font-weight: 600;
     }
 
-    /* Message 区块美化 */
     .text.message-text {
         background-color: #f9f9f9;
         padding: 15px 20px;
-        border-left: 4px solid #007bff; /* 蓝色侧边条 */
+        border-left: 4px solid #007bff; 
         border-radius: 5px;
         margin-top: 15px;
     }
@@ -112,7 +109,6 @@
         border-left: 3px solid #ccc;
     }
 
-    /* 链接样式 */
     .inquiries.view.content a {
         color: #007bff;
         text-decoration: none;
@@ -122,7 +118,6 @@
         text-decoration: underline;
     }
 
-    /* 响应式 */
     @media (max-width: 768px) {
         .inquiries.view.content {
             padding: 15px;
@@ -132,9 +127,5 @@
             padding: 10px 15px;
         }
     }
-
-    /* 响应式 */
-    /* 响应式 */
-
 
 </style>
