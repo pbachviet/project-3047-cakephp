@@ -57,6 +57,11 @@ return function (RouteBuilder $routes): void {
          */
         $builder->connect('/', ['controller' => 'Homepage', 'action' => 'index', 'home']);
 
+        $builder->connect('/inquirypage', [
+            'controller' => 'InquiryPage',
+            'action' => 'index'
+        ]);
+
         /*
          * ...and connect the rest of 'Pages' controller's URLs.
          */
