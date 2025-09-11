@@ -16,7 +16,7 @@ class InquiryPageController extends AppController
 
 
         // Set layout
-        $this->viewBuilder()->setLayout('index');
+        $this->viewBuilder()->setLayout('default');
 
         // Load model
         $this->Inquiries = TableRegistry::getTableLocator()->get('Inquiries');
