@@ -35,38 +35,35 @@ echo $this->Flash->render();
 
   .actions{display:flex; justify-content:center; margin-top:10px}
   .btn {
-  min-width: 220px;
-  padding: 0 26px;
-  height: 48px; /* fixed height for perfect centering */
-  border: none;
-  border-radius: 50px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  color: #fff;
-  background: linear-gradient(135deg, #d4af37 0%, #c5a200 50%, #b58e00 100%);
-  box-shadow: 0 6px 18px rgba(197,162,0,0.35);
-  cursor: pointer;
-  transition: all 0.3s ease;
+    min-width: 220px;
+    height: 48px; /* fixed height for perfect centering */
+    padding: 0 26px;
+    border: none;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #fff;
+    background: linear-gradient(135deg, #d4af37 0%, #c5a200 50%, #b58e00 100%);
+    box-shadow: 0 6px 18px rgba(197,162,0,0.35);
+    cursor: pointer;
+    transition: all 0.3s ease;
 
-  /* Flex center fix */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.btn:hover {
-  background: linear-gradient(135deg, #e0c14d 0%, #caa500 50%, #9a7b00 100%);
-  box-shadow: 0 8px 20px rgba(197,162,0,0.45);
-  transform: translateY(-2px);
-}
-
-.btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 4px 12px rgba(197,162,0,0.3);
-}
-
+    /* Flex center fix */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .btn:hover {
+    background: linear-gradient(135deg, #e0c14d 0%, #caa500 50%, #9a7b00 100%);
+    box-shadow: 0 8px 20px rgba(197,162,0,0.45);
+    transform: translateY(-2px);
+  }
+  .btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 4px 12px rgba(197,162,0,0.3);
+  }
 
   /* Company info */
   .info-item{display:flex; gap:12px; margin:14px 0; color:#2a2a2a}
@@ -121,8 +118,10 @@ echo $this->Flash->render();
         ]) ?>
 
         <div class="recaptcha">
+          <!-- DEBUG recaptchaSiteKey: <?= h($recaptchaSiteKey ?? '(null)') ?> -->
           <div class="g-recaptcha" data-sitekey="<?= h($recaptchaSiteKey) ?>"></div>
         </div>
+
 
         <div class="actions">
           <button type="submit" class="btn">SUBMIT</button>
@@ -194,4 +193,5 @@ echo $this->Flash->render();
   </div>
 </div>
 
+<!-- ✅ Google reCAPTCHA script -->
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>

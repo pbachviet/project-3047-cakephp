@@ -10,9 +10,10 @@ class InquiryPageController extends AppController
 {
     public function index()
     {
-        // ✅ Load keys once at the top
+        // Load keys once at the top
         $siteKey   = Configure::read('Recaptcha.site_key');
         $secretKey = Configure::read('Recaptcha.secret_key');
+
 
         // Set layout
         $this->viewBuilder()->setLayout('index');
