@@ -1,107 +1,77 @@
-<?php
-/**
- * CakePHP(tm) : Rapid Development Framework (https://cakephp.org)
- * Copyright (c) Cake Software Foundation, Inc. (https://cakefoundation.org)
- *
- * Licensed under The MIT License
- * For full copyright and license information, please see the LICENSE.txt
- * Redistributions of files must retain the above copyright notice.
- *
- * @copyright     Copyright (c) Cake Software Foundation, Inc. (https://cakefoundation.org)
- * @link          https://cakephp.org CakePHP(tm) Project
- * @since         0.10.0
- * @license       https://opensource.org/licenses/mit-license.php MIT License
- * @var \App\View\AppView $this
- */
-
-$cakeDescription = 'CakePHP: the rapid development php framework';
-?>
 <!DOCTYPE html>
 <html>
 <head>
     <?= $this->Html->charset() ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>
-        <?= $cakeDescription ?>:
-        <?= $this->fetch('title') ?>
+        <?= $cakeDescription ?>: <?= $this->fetch('title') ?>
     </title>
     <?= $this->Html->meta('icon') ?>
 
-
-    
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake', 'homepagestyle']) ?>
-    <?= $this->Html->css(['homepagestyle', 'dropdown']) ?>
+    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake', 'homepagestyle', 'dropdown']) ?>
     
     <?= $this->fetch('meta') ?>
     <?= $this->fetch('css') ?>
     <?= $this->fetch('script') ?>
 </head>
 <body>
-    
-    <main class="main">
-        <div class="container">
-            <?= $this->Flash->render() ?>
-            <header>
+
+    <div class="site-wrapper">
+        <header class="site-header">
             <div class="nav">
-                <a class="logo" href="">
-                    <?= $this->Html->image('saltynsnacklogo.png', ['alt' => 'SnackShop Logo', 'width' => '50', 'height' => '50']) ?>
+                <a class="logo" href="../homepage/">
+                    <?= $this->Html->image('saltynsnacklogo.png', [
+                        'alt' => 'SnackShop Logo',
+                        'width' => '50',
+                        'height' => '50'
+                    ]) ?>
                     <span class="tag">Snack & Bold</span>
                 </a>
 
                 <div class="cs-ul-wrapper">
                     <ul id="cs-expanded" class="cs-ul" aria-expanded="false">
-                        <li class="cs-li">
-                            <a href="../homepage/" class="cs-li-link">
-                                HOMEPAGE
-                            </a>
-                        </li>
+                        <li class="cs-li"><?= $this->Html->link('FIND OUT MORE', ['controller' => 'Pages', 'action' => 'display', 'homepage'], ['class' => 'cs-li-link']) ?></li>
                         <li class="cs-li dropdown">
-                            <a href="../products/" class="cs-li-link dropdown-toggle" data-bs-toggle="dropdown">
-                                PRODUCTS
-                            </a>
+                            <a href="#" class="cs-li-link dropdown-toggle" data-bs-toggle="dropdown">PRODUCTS</a>
                             <ul class="dropdown-menu cs-dropdown">
-                                <li><a class="cs-dropdown-item" href="../products/sweet">Sweet</a></li>
-                                <li><a class="cs-dropdown-item" href="../products/salty">Salty</a></li>
-                                <li><a class="cs-dropdown-item" href="../products/newarrivals/">New Arrivals</a></li>
-                                <li><a class="cs-dropdown-item" href="../products/">All Products</a></li>
+                                <li><?= $this->Html->link('Sweet', ['controller' => 'Products', 'action' => 'sweet'], ['class' => 'cs-dropdown-item']) ?></li>
+                                <li><?= $this->Html->link('Salty', ['controller' => 'Products', 'action' => 'salty'], ['class' => 'cs-dropdown-item']) ?></li>
+                                <li><?= $this->Html->link('New Arrivals', ['controller' => 'Products', 'action' => 'newarrivals'], ['class' => 'cs-dropdown-item']) ?></li>
                             </ul>
                         </li>
-                        <li class="cs-li">
-                            <a href="../inquirypage/" class="cs-li-link">
-                                CONTACT US
-                            </a>
-                        </li>
-
-                        <li class="cs-li">
-                    <a href="../inquirypage/" class="cs-li-link">
-                        ORDER OPTIONS
-                    </a>
-                </li>
+                        <li class="cs-li"><?= $this->Html->link('CONTACT US', ['controller' => 'Pages', 'action' => 'display', 'inquirypage'], ['class' => 'cs-li-link']) ?></li>
                     </ul>
                 </div>
 
-                  <a href="../login/">
-    <button class="login-button">Login</button>
-            </a>
+                <button class="login-button">
+                    <a href="../admin/login/" class="cs-li-link">
+                        Login
+                    </a>
+                </button>
 
-     
-
+                <form>
+                    <div class="search">
+                        <span class="search-icon material-symbols-outlined"></span>
+                        <input class="search-input" type="search" placeholder="Search for any product">
+                    </div>
+                </form>
             </div>
         </header>
-            <?= $this->fetch('content') ?>
-        </div>
-    </main>
-    <footer>
-        <footer class="footer">
-            <div class="footer-container">
-                <p>© 2025 Snack & Bold. All rights reserved.</p>
 
-                 <nav class="footer-nav">
-                    <a href="">Privacy Policy</a>
-                    <a href="">Terms of Service</a>
-                    <a href="../inquirypage/">Contact</a>
+        <main class="main container">
+            <?= $this->Flash->render() ?>
+            <?= $this->fetch('content') ?>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-container">
+                <p>© <?= date('Y') ?> Snack & Bold. All rights reserved.</p>
+
+                <nav class="footer-nav">
+                    <?= $this->Html->link('Privacy Policy', '#') ?>
+                    <?= $this->Html->link('Terms of Service', '#') ?>
+                    <?= $this->Html->link('Contact', ['controller' => 'Pages', 'action' => 'display', 'inquirypage']) ?>
                 </nav>
 
                 <div class="footer-social">
@@ -111,6 +81,32 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
                 </div>
             </div>
         </footer>
-    </footer>
+
+    </div> 
+
 </body>
 </html>
+
+<style>
+    html, body {
+        height: 100%;     
+        margin: 0;      
+    }
+
+    .site-wrapper {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh; 
+    }
+
+    .main {
+        flex: 1;           
+    }
+
+    .site-footer {
+        background: #222;  
+        color: #fff;
+        padding: 20px;
+        text-align: center;
+    }
+</style>

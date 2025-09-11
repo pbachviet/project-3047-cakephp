@@ -34,31 +34,23 @@
 </div>
 
 <style>
-    /* 表单标题 */
     .inquiries.form.content legend {
         color: black !important;
     }
 
-    /* 所有 label */
     .inquiries.form.content label {
         color: black !important;
     }
 
-    /* 输入框文字 */
     .inquiries.form.content input,
     .inquiries.form.content textarea,
     .inquiries.form.content select {
         color: black !important;
     }
 
-    /* 按钮文字和背景 */
-    /* 按钮文字和背景 */
-    /* 按钮文字和背景 */
-    /* 按钮文字和背景 */
-    /* 按钮文字和背景 */
     .inquiries.form.content button {
-        color: white !important;           /* 文字白色 */
-        background-color: #007bff !important; /* 蓝色按钮背景 */
+        color: white !important;          
+        background-color: #007bff !important; 
         border-color: #007bff !important;
     }
 </style>

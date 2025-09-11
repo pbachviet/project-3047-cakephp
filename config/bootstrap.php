@@ -87,6 +87,14 @@ try {
     exit($e->getMessage() . "\n");
 }
 
+try {
+    (new \Symfony\Component\Dotenv\Dotenv())
+        ->usePutenv()                  // important so env() works
+        ->bootEnv(CONFIG . '.env');
+} catch (\Throwable $e) {
+    // Ignore if .env is missing in production
+}
+
 /*
  * Load an environment local configuration file to provide overrides to your configuration.
  * Notice: For security reasons app_local.php **should not** be included in your git repo.

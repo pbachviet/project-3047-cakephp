@@ -23,5 +23,3 @@ class AppController extends Controller
         $this->set('identity', $this->request->getAttribute('identity'));
     }
 }
-
-    
