@@ -54,7 +54,7 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
                     <ul id="cs-expanded" class="cs-ul" aria-expanded="false">
                         <li class="cs-li">
                             <a href="../homepage/" class="cs-li-link">
-                                FIND OUT MORE
+                                HOMEPAGE
                             </a>
                         </li>
                         <li class="cs-li dropdown">
@@ -64,7 +64,8 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
                             <ul class="dropdown-menu cs-dropdown">
                                 <li><a class="cs-dropdown-item" href="../products/sweet">Sweet</a></li>
                                 <li><a class="cs-dropdown-item" href="../products/salty">Salty</a></li>
-                                <li><a class="cs-dropdown-item" href="../productsnewarrivals/">New Arrivals</a></li>
+                                <li><a class="cs-dropdown-item" href="../products/newarrivals/">New Arrivals</a></li>
+                                <li><a class="cs-dropdown-item" href="../products/">All Products</a></li>
                             </ul>
                         </li>
                         <li class="cs-li">
@@ -72,6 +73,12 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
                                 CONTACT US
                             </a>
                         </li>
+
+                        <li class="cs-li">
+                    <a href="../inquirypage/" class="cs-li-link">
+                        ORDER OPTIONS
+                    </a>
+                </li>
                     </ul>
                 </div>
 
@@ -79,12 +86,7 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
     <button class="login-button">Login</button>
             </a>
 
-                <form>
-    <div class="search">
-        <span class="search-icon material-symbols-outlined">search</span>
-        <input class="search-input" type="search" placeholder="Search for any product">
-    </div>
-</form>
+     
 
             </div>
         </header>

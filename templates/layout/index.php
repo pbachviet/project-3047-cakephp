@@ -27,7 +27,7 @@
             <ul id="cs-expanded" class="cs-ul" aria-expanded="false">
                 <li class="cs-li">
                     <a href="../homepage/" class="cs-li-link">
-                        FIND OUT MORE
+                        HOMEPAGE
                     </a>
                 </li>
 
@@ -49,21 +49,18 @@
                         CONTACT US
                     </a>
                 </li>
+
+                <li class="cs-li">
+                    <a href="../inquirypage/" class="cs-li-link">
+                        ORDER OPTIONS
+                    </a>
+                </li>
             </ul>
         </div>
-
-        
+    
         <a href="../login/">
     <button class="login-button">Login</button>
             </a>
-
-        <form>
-            <div class="search">
-                <span class="search-icon material-symbols-outlined">search</span>
-                <input class="search-input" type="search" placeholder="Search for any product">
-            </div>
-        </form>
-
     </div>
 </header>
 
