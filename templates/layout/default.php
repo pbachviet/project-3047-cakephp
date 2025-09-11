@@ -41,6 +41,8 @@
                             </ul>
                         </li>
                         <li class="cs-li"><?= $this->Html->link('CONTACT US', ['controller' => 'Pages', 'action' => 'display', 'inquirypage'], ['class' => 'cs-li-link']) ?></li>
+                        <li class="cs-li"><?= $this->Html->link('ORDER OPTIONS  ', ['controller' => 'Pages', 'action' => 'display', 'inquirypage'], ['class' => 'cs-li-link']) ?></li>
+
                     </ul>
                 </div>
 
