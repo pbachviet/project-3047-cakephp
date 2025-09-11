@@ -30,14 +30,10 @@
                     </a>
                 </li>
                 <li class="cs-li">
-                    <a href="../products/" class="cs-li-link">
-                        PRODUCTS
-                    </a>
+                    <?= $this->Html->link('PRODUCTS', ['controller' => 'Products', 'action' => 'index'], ['class' => 'cs-li-link']) ?>
                 </li>
                 <li class="cs-li">
-                    <a href="../inquirypage/" class="cs-li-link">
-                        CONTACT US
-                    </a>
+                    <?= $this->Html->link('CONTACT US', ['controller' => 'InquiryPage', 'action' => 'index'], ['class' => 'cs-li-link']) ?>
                 </li>
             </ul>
         </div>
