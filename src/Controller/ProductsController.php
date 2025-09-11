@@ -202,7 +202,6 @@ class ProductsController extends AppController
             return $this->redirect(['action' => 'index']);
         }
 
-        // Example: just clear the cart after "checkout"
         $this->getRequest()->getSession()->delete('Cart');
         $this->Flash->success('Thank you for your purchase!');
         return $this->redirect(['action' => 'index']);
