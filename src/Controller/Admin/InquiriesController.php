@@ -10,7 +10,10 @@ class InquiriesController extends AppController
     public function index()
     {
         $this->paginate = [
-            'limit' => 10,
+            'limit' => 15,
+            'order' => [
+                'inquiry_time' => 'DESC' // newest first
+            ]
         ];
         $inquiries = $this->paginate($this->fetchTable('Inquiries'));
         $this->set(compact('inquiries'));

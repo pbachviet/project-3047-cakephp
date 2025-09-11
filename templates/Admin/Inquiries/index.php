@@ -1,14 +1,26 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var iterable|\Cake\Collection\CollectionInterface|\Cake\Datasource\ResultSetInterface $inquiries
+ * @var \Cake\Datasource\ResultSetInterface|\Cake\ORM\ResultSet $inquiries
  * @var array|null $user
  * @var string $title
  */
+
 $this->assign('title', $title ?? 'Inquiry Submissions');
 
-$inquiries = $inquiries ?? [];
-$count = is_countable($inquiries) ? count($inquiries) : (is_object($inquiries) && method_exists($inquiries, 'count') ? $inquiries->count() : 0);
+/** Bootstrap-like paginator templates */
+$this->Paginator->setTemplates([
+  'number'       => '<li class="page-item"><a class="page-link" href="{{url}}">{{text}}</a></li>',
+  'current'      => '<li class="page-item active" aria-current="page"><span class="page-link">{{text}}</span></li>',
+  'first'        => '<li class="page-item"><a class="page-link" href="{{url}}">{{text}}</a></li>',
+  'last'         => '<li class="page-item"><a class="page-link" href="{{url}}">{{text}}</a></li>',
+  'prevActive'   => '<li class="page-item"><a class="page-link" href="{{url}}" rel="prev">{{text}}</a></li>',
+  'prevDisabled' => '<li class="page-item disabled"><span class="page-link">{{text}}</span></li>',
+  'nextActive'   => '<li class="page-item"><a class="page-link" href="{{url}}" rel="next">{{text}}</a></li>',
+  'nextDisabled' => '<li class="page-item disabled"><span class="page-link">{{text}}</span></li>',
+  'ellipsis'     => '<li class="page-item disabled"><span class="page-link">&hellip;</span></li>',
+  'counter'      => '{{start}}–{{end}} of {{count}}'
+]);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -23,7 +35,9 @@ $count = is_countable($inquiries) ? count($inquiries) : (is_object($inquiries) &
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
-    <a class="navbar-brand" href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'index']) ?>"><i class="fas fa-shield-alt me-2"></i> Admin Panel</a>
+    <a class="navbar-brand" href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'index']) ?>">
+      <i class="fas fa-shield-alt me-2"></i> Admin Panel
+    </a>
     <div class="navbar-nav ms-auto">
       <span class="navbar-text me-3">
         <i class="fas fa-user-circle me-1"></i>
@@ -42,12 +56,14 @@ $count = is_countable($inquiries) ? count($inquiries) : (is_object($inquiries) &
 
       <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="mb-0"><i class="fas fa-envelope text-primary me-2"></i> Inquiry Submissions</h1>
-        <span class="badge bg-warning text-dark"><?= $count ?> Total</span>
+        <span class="badge bg-warning text-dark">
+          <?= $this->Paginator->counter('{{count}}') ?> Total
+        </span>
       </div>
 
       <div class="card shadow-sm">
         <div class="card-body p-0">
-          <?php if ($count === 0): ?>
+          <?php if ($inquiries->isEmpty()): ?>
             <div class="empty-state text-center py-5">
               <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
               <h3 class="text-muted">No Inquiries Yet</h3>
@@ -70,16 +86,18 @@ $count = is_countable($inquiries) ? count($inquiries) : (is_object($inquiries) &
                     <tr>
                       <td>
                         <div class="d-flex align-items-center">
-                          <div class="avatar-circle me-2"><?= strtoupper(substr(h($inq->user_name),0,1)) ?></div>
+                          <div class="avatar-circle me-2">
+                            <?= strtoupper(substr((string)$inq->user_name, 0, 1)) ?>
+                          </div>
                           <?= h($inq->user_name) ?>
                         </div>
                       </td>
                       <td><?= h($inq->email) ?></td>
-                      <td><i class="fas fa-phone text-success me-2"></i> <?= h(chunk_split($inq->phonenumber, 3, ' ')) ?></td>
+                      <td><i class="fas fa-phone text-success me-2"></i> <?= h(chunk_split(preg_replace('/\s+/', '', (string)$inq->phonenumber), 3, ' ')) ?></td>
                       <td><?= h($inq->message) ?></td>
                       <td>
-                        <div><?= $inq->inquiry_time->format('M d, Y') ?></div>
-                        <div><?= $inq->inquiry_time->format('h:i A') ?></div>
+                        <div><?= h($inq->inquiry_time?->format('M d, Y')) ?></div>
+                        <div><?= h($inq->inquiry_time?->format('h:i A')) ?></div>
                       </td>
                       <td class="text-center">
                         <div class="btn-group">
@@ -104,6 +122,22 @@ $count = is_countable($inquiries) ? count($inquiries) : (is_object($inquiries) &
                 </tbody>
               </table>
             </div>
+
+            <!-- Pagination footer -->
+            <div class="card-footer d-flex justify-content-between align-items-center">
+              <div>
+                <?= $this->Paginator->counter() /* uses the template set above */ ?>
+              </div>
+              <nav aria-label="Inquiry pagination">
+                <ul class="pagination mb-0">
+                  <?= $this->Paginator->first('<i class="fas fa-angles-left"></i>', ['escape' => false]) ?>
+                  <?= $this->Paginator->prev('<i class="fas fa-angle-left"></i> Prev', ['escape' => false]) ?>
+                  <?= $this->Paginator->numbers() ?>
+                  <?= $this->Paginator->next('Next <i class="fas fa-angle-right"></i>', ['escape' => false]) ?>
+                  <?= $this->Paginator->last('<i class="fas fa-angles-right"></i>', ['escape' => false]) ?>
+                </ul>
+              </nav>
+            </div>
           <?php endif; ?>
         </div>
       </div>
@@ -111,7 +145,6 @@ $count = is_countable($inquiries) ? count($inquiries) : (is_object($inquiries) &
     </div>
   </div>
 </div>
-
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -127,7 +160,10 @@ body.admin-inquiries-page{
 .table tbody tr:hover { background-color: #f8f9fa; }
 .avatar-circle { width:36px; height:36px; background:linear-gradient(135deg,#eab308 0%,#a16207 100%); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:600; font-size:.95rem; }
 .shadow-sm { box-shadow: 0 0.125rem 0.8rem rgba(0,0,0,.2) !important; }
-.btn-group .btn { margin-right: 4px; }
+
+.card-footer { background:#f8f9fa; border-top:1px solid #dee2e6; padding:.75rem 1rem; }
+.pagination .page-item .page-link { border-radius: 6px; margin: 0 2px; }
+.pagination .page-item.active .page-link { background-color:#0d6efd; border-color:#0d6efd; }
 </style>
 
 </body>

@@ -118,7 +118,6 @@ echo $this->Flash->render();
         ]) ?>
 
         <div class="recaptcha">
-          <!-- DEBUG recaptchaSiteKey: <?= h($recaptchaSiteKey ?? '(null)') ?> -->
           <div class="g-recaptcha" data-sitekey="<?= h($recaptchaSiteKey) ?>"></div>
         </div>
 
