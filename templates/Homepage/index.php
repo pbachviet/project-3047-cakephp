@@ -61,7 +61,9 @@
 <section class="hero">
     <h1>Your favourite snacks, delivered fast</h1>
     <p>Browse the menu, add to cart, and checkout — all in your browser.</p>
-    <button>Shop Now!</button>
+    <a href="../products/">
+        <button>Shop Now!</button>
+    </a>  
 </section>
 
 
