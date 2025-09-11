@@ -32,17 +32,20 @@
                 <div class="cs-ul-wrapper">
                     <ul id="cs-expanded" class="cs-ul" aria-expanded="false">
                         <li class="cs-li"><?= $this->Html->link('FIND OUT MORE', ['controller' => 'Pages', 'action' => 'display', 'homepage'], ['class' => 'cs-li-link']) ?></li>
-                        <li class="cs-li dropdown">
-                            <a href="#" class="cs-li-link dropdown-toggle" data-bs-toggle="dropdown">PRODUCTS</a>
+                        <!-- <li class="cs-li dropdown"> -->
+                            <!-- <a href="#" class="cs-li-link dropdown-toggle" data-bs-toggle="dropdown">PRODUCTS</a>
                             <ul class="dropdown-menu cs-dropdown">
                                 <li><?= $this->Html->link('Sweet', ['controller' => 'Products', 'action' => 'sweet'], ['class' => 'cs-dropdown-item']) ?></li>
                                 <li><?= $this->Html->link('Salty', ['controller' => 'Products', 'action' => 'salty'], ['class' => 'cs-dropdown-item']) ?></li>
                                 <li><?= $this->Html->link('New Arrivals', ['controller' => 'Products', 'action' => 'newarrivals'], ['class' => 'cs-dropdown-item']) ?></li>
-                            </ul>
+                            </ul> -->
+                        <!-- </li> -->
+                        <li class="cs-li">
+                            <a href="../products/" class="cs-li-link">PRODUCTS</a>
                         </li>
-                        <li class="cs-li"><?= $this->Html->link('CONTACT US', ['controller' => 'Pages', 'action' => 'display', 'inquirypage'], ['class' => 'cs-li-link']) ?></li>
-                        <li class="cs-li"><?= $this->Html->link('ORDER OPTIONS  ', ['controller' => 'Pages', 'action' => 'display', 'inquirypage'], ['class' => 'cs-li-link']) ?></li>
-
+                        <li class="cs-li">
+                            <a href="../inquirypage/" class="cs-li-link">CONTACT US</a>
+                        </li>
                     </ul>
                 </div>
 
