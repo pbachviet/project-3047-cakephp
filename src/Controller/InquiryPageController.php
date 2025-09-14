@@ -21,6 +21,11 @@ class InquiryPageController extends AppController
         // Assign table to the declared property
         $this->Inquiries = TableRegistry::getTableLocator()->get('Inquiries');
         $inquiry = $this->Inquiries->newEmptyEntity();
+        
+        $users = $this->Inquiries->Users->find('list', limit: 200)->all();
+        $this->set(compact('inquiry', 'users'));
+
+        $this->set('recaptchaSiteKey', $siteKey);
 
         if ($this->request->is('post')) {
             $recaptchaResponse = $this->request->getData('g-recaptcha-response');
@@ -54,10 +59,5 @@ class InquiryPageController extends AppController
                 $this->Flash->error(__('The inquiry could not be saved. Please, try again.'));
             }
         }
-
-        $users = $this->Inquiries->Users->find('list', limit: 200)->all();
-        $this->set(compact('inquiry', 'users'));
-
-        $this->set('recaptchaSiteKey', $siteKey);
     }
 }
