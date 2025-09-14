@@ -31,7 +31,7 @@
 
     <div class="card-container">
         <?php foreach ($products as $product): ?>
-            <div class="product-card">
+            <div class="product-card" data-url="<?= $this->Url->build(['controller' => 'Products', 'action' => 'view', $product->product_id]) ?>">
                 <div class="product-image">
                     <?= $this->Html->image(
                         $product->image_url,
@@ -42,8 +42,10 @@
                     <h4><?= h($product->product_name) ?></h4>
                     <p><strong>Category:</strong>
                         <?= $product->hasValue('category')
-                            ? $this->Html->link($product->category->category_name,
-                                ['controller' => 'Categories', 'action' => 'view', $product->category->category_id])
+                            ? $this->Html->link(
+                                $product->category->category_name,
+                                ['controller' => 'Categories', 'action' => 'view', $product->category->category_id]
+                            )
                             : '—' ?>
                     </p>
                     <p><strong>Price:</strong> $<?= $this->Number->format($product->price) ?></p>
@@ -51,13 +53,31 @@
                     <p><small>Added: <?= h($product->created_at) ?></small></p>
                 </div>
                 <div class="product-actions">
-                    <?= $this->Html->link('Add To Cart', 
-                        ['controller' => 'Cart', 'action' => 'add', $product->product_id], 
-                        ['class' => 'btn-add-to-cart']) ?>
+                    <?= $this->Html->link(
+                        'Add To Cart',
+                        ['controller' => 'Products', 'action' => 'addToCart', $product->product_id],
+                        ['class' => 'btn-add-to-cart']
+                    ) ?>
                 </div>
             </div>
         <?php endforeach; ?>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    if (e.target.closest('a') || e.target.closest('button')) return;
+                    const url = card.dataset.url;
+                    if (url) {
+                        window.location.href = url;
+                    }
+                });
+            });
+        });
+    </script>
+
+
 
     <div id="cart-sidebar" class="cart-sidebar">
         <div class="cart-header">
@@ -65,7 +85,7 @@
             <button id="cart-close">&times;</button>
         </div>
         <div class="cart-content">
-            <?php 
+            <?php
             $cart = $this->request->getSession()->read('Cart') ?? [];
             if (!empty($cart)):
             ?>
