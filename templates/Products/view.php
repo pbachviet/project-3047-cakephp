@@ -117,7 +117,7 @@
     }
 
     .product-detail-actions .btn-add-to-cart {
-        background-color: #bf761d;
+        background-color: #e38b18;
     }
 
     .product-detail-actions .btn-add-to-cart:hover {
