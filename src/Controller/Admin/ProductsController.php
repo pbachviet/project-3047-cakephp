@@ -3,28 +3,16 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
-use App\Controller\Admin\AppController as BaseAppController;
+use Cake\Http\Exception\ForbiddenException;
+use Cake\Http\Exception\NotFoundException;
+use Cake\Http\Response;
+use Cake\View\Exception\MissingTemplateException;
 
-/**
- * Admin\Products Controller
- *
- * @property \App\Model\Table\ProductsTable   $Products
- * @property \App\Model\Table\CategoriesTable $Categories
- */
 class ProductsController extends AppController
 {
-    /** Primary model for this controller (replaces loadModel in v5) */
+    /** Primary model for this controller */
     protected string $modelClass = 'Products';
 
-    public function initialize(): void
-    {
-        parent::initialize();
-
-        // Extra tables: use fetchTable() in v5
-        $this->Categories = $this->fetchTable('Categories');
-    }
-
-    /** /admin/products */
     public function index()
     {
         $query = $this->Products
@@ -63,15 +51,12 @@ class ProductsController extends AppController
 
             if ($this->Products->save($product)) {
                 $this->Flash->success(__('The product has been saved.'));
-
                 return $this->redirect(['action' => 'index']);
             }
             $this->Flash->error(__('The product could not be saved. Please, try again.'));
         }
 
-        // fetchTable instead of loadModel
-        $categories = $this->Categories->find('list', limit: 200)->all();
-
+        $categories = $this->fetchTable('Categories')->find('list', limit: 200)->all();
         $this->set(compact('product', 'categories'));
     }
 
@@ -97,14 +82,12 @@ class ProductsController extends AppController
 
             if ($this->Products->save($product)) {
                 $this->Flash->success(__('The product has been saved.'));
-
                 return $this->redirect(['action' => 'index']);
             }
             $this->Flash->error(__('The product could not be saved. Please, try again.'));
         }
 
-        $categories = $this->Categories->find('list', limit: 200)->all();
-
+        $categories = $this->fetchTable('Categories')->find('list', limit: 200)->all();
         $this->set(compact('product', 'categories'));
     }
 

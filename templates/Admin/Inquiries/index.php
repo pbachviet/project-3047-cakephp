@@ -63,7 +63,7 @@ $this->Paginator->setTemplates([
 
       <div class="card shadow-sm">
         <div class="card-body p-0">
-          <?php if ($inquiries->isEmpty()): ?>
+          <?php if ($inquiries->items()->isEmpty()): ?>
             <div class="empty-state text-center py-5">
               <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
               <h3 class="text-muted">No Inquiries Yet</h3>

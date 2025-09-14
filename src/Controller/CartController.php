@@ -10,6 +10,7 @@ class CartController extends AppController
     public function initialize(): void
     {
         parent::initialize();
+        $this->viewBuilder()->setLayout('default');
         $this->loadComponent('Flash');
     }
 

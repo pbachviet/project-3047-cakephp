@@ -31,7 +31,7 @@
 
                 <div class="cs-ul-wrapper">
                     <ul id="cs-expanded" class="cs-ul" aria-expanded="false">
-                        <li class="cs-li"><?= $this->Html->link('FIND OUT MORE', ['controller' => 'Pages', 'action' => 'display', 'homepage'], ['class' => 'cs-li-link']) ?></li>
+                        <li class="cs-li"><?= $this->Html->link('FIND OUT MORE', ['controller' => 'Homepage', 'action' => 'index', 'prefix' => false], ['class' => 'cs-li-link']) ?></li>
                         <!-- <li class="cs-li dropdown"> -->
                             <!-- <a href="#" class="cs-li-link dropdown-toggle" data-bs-toggle="dropdown">PRODUCTS</a>
                             <ul class="dropdown-menu cs-dropdown">
@@ -41,17 +41,17 @@
                             </ul> -->
                         <!-- </li> -->
                         <li class="cs-li">
-                            <a href="../products/" class="cs-li-link">PRODUCTS</a>
+                            <?= $this->Html->link('PRODUCTS', ['controller' => 'Products', 'action' => 'index', 'prefix' => false], ['class' => 'cs-li-link']) ?>
                         </li>
                         <li class="cs-li">
-                            <a href="../inquirypage/" class="cs-li-link">CONTACT US</a>
+                            <?= $this->Html->link('CONTACT US', ['controller' => 'InquiryPage', 'action' => 'index', 'prefix' => false], ['class' => 'cs-li-link']) ?>
                         </li>
                     </ul>
                 </div>
 
                 <button class="login-button">
                     <a href="../admin/login/" class="cs-li-link">
-                        Login
+                        LOGIN
                     </a>
                 </button>
 

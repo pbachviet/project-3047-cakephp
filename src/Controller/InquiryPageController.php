@@ -8,22 +8,21 @@ use Cake\ORM\TableRegistry;
 
 class InquiryPageController extends AppController
 {
+    // Declare the property
+    protected $Inquiries;
+
     public function index()
     {
-        // Load keys once at the top
         $siteKey   = Configure::read('Recaptcha.site_key');
         $secretKey = Configure::read('Recaptcha.secret_key');
 
-
-        // Set layout
         $this->viewBuilder()->setLayout('default');
 
-        // Load model
+        // Assign table to the declared property
         $this->Inquiries = TableRegistry::getTableLocator()->get('Inquiries');
         $inquiry = $this->Inquiries->newEmptyEntity();
 
         if ($this->request->is('post')) {
-            // --- Verify reCAPTCHA first ---
             $recaptchaResponse = $this->request->getData('g-recaptcha-response');
             $remoteIp = $this->request->clientIp();
 
@@ -46,7 +45,6 @@ class InquiryPageController extends AppController
                 return;
             }
 
-            // --- If reCAPTCHA passes, save inquiry ---
             $inquiry = $this->Inquiries->patchEntity($inquiry, $this->request->getData());
 
             if ($this->Inquiries->save($inquiry)) {
@@ -57,11 +55,9 @@ class InquiryPageController extends AppController
             }
         }
 
-        // If you don’t actually need users list, you can remove this
         $users = $this->Inquiries->Users->find('list', limit: 200)->all();
         $this->set(compact('inquiry', 'users'));
 
-        // Pass site key to view
         $this->set('recaptchaSiteKey', $siteKey);
     }
 }

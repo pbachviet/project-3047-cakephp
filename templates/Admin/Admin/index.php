@@ -196,10 +196,6 @@ $inquiriesCount = isset($inquiriesCount) ? (int)$inquiriesCount : null;
         </div>
       </div>
     </div>
-
-    <div class="footer-note">
-      <small>&copy; <?= date('Y') ?> Snack &amp; Bold. Crafted with care.</small>
-    </div>
   </div>
 </body>
 </html>

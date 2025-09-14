@@ -32,14 +32,15 @@ use Cake\View\Exception\MissingTemplateException;
 
 class ProductsController extends AppController
 {
-    /** Primary model for this controller (replaces loadModel in v5) */
     protected string $modelClass = 'Products';
+
+    protected $Categories;
 
     public function initialize(): void
     {
         parent::initialize();
+        $this->viewBuilder()->setLayout('default');
 
-        // Extra tables: use fetchTable() in v5
         $this->Categories = $this->fetchTable('Categories');
     }
 
