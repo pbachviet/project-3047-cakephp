@@ -455,4 +455,9 @@ return [
         'errorLevel' => null,
         'fixtureStrategy' => null,
     ],
+
+    'Recaptcha' => [
+        'site_key'   => env('RECAPTCHA_SITE_KEY', '6Ld7a8krAAAAAE6ZOK4mEmRYsn1BD_mtc4n0ZpRO'),
+        'secret_key' => env('RECAPTCHA_SECRET_KEY', '6Ld7a8krAAAAAENk1Kym1ntgFQoLAFo9jLaAHvWZ'),
+    ],
 ];

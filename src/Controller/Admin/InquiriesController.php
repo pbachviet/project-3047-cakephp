@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Controller\AppController;
+use Cake\Http\Exception\NotFoundException;
 
 class InquiriesController extends AppController
 {
@@ -25,10 +26,11 @@ class InquiriesController extends AppController
             throw new NotFoundException(__('Inquiry ID is required.'));
         }
 
-        // If you want related tables (like Users), add them in 'contain'
-        $inquiry = $this->fetchTable('Inquiries')->get($id, [
-            'contain' => ['Users'], // optional
-        ]);
+        // ✅ Use named arguments instead of options array
+        $inquiry = $this->fetchTable('Inquiries')->get(
+            $id,
+            contain: ['Users'] // optional
+        );
 
         if (!$inquiry) {
             throw new NotFoundException(__('Inquiry not found.'));
@@ -41,7 +43,10 @@ class InquiriesController extends AppController
     {
         $inquiry = $this->fetchTable('Inquiries')->newEmptyEntity();
         if ($this->request->is('post')) {
-            $inquiry = $this->fetchTable('Inquiries')->patchEntity($inquiry, $this->request->getData());
+            $inquiry = $this->fetchTable('Inquiries')->patchEntity(
+                $inquiry,
+                $this->request->getData()
+            );
             if ($this->fetchTable('Inquiries')->save($inquiry)) {
                 $this->Flash->success(__('The inquiry has been saved.'));
                 return $this->redirect(['action' => 'index']);
@@ -55,7 +60,10 @@ class InquiriesController extends AppController
     {
         $inquiry = $this->fetchTable('Inquiries')->get($id);
         if ($this->request->is(['post', 'put', 'patch'])) {
-            $inquiry = $this->fetchTable('Inquiries')->patchEntity($inquiry, $this->request->getData());
+            $inquiry = $this->fetchTable('Inquiries')->patchEntity(
+                $inquiry,
+                $this->request->getData()
+            );
             if ($this->fetchTable('Inquiries')->save($inquiry)) {
                 $this->Flash->success(__('The inquiry has been updated.'));
                 return $this->redirect(['action' => 'index']);
