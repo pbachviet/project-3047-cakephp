@@ -174,7 +174,7 @@ body.admin-inquiries-page{
 .card { border: none; border-radius: 12px; }
 .table { border-radius: 12px; overflow: hidden; }
 .table thead th { background-color: #212529 !important; color: white; font-weight: 600; padding: 1.2rem; }
-.table tbody td { padding: 1rem; border-bottom: 1px solid #e9ecef; vertical-align: middle; font-size:1.40rem; }
+.table tbody td { padding: 1rem; border-bottom: 1px solid #e9ecef; vertical-align: middle; font-size:1.47rem; }
 .table tbody tr:hover { background-color: #f8f9fa; }
 .avatar-circle { width:36px; height:36px; background:linear-gradient(135deg,#eab308 0%,#a16207 100%); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:600; font-size:.95rem; }
 .shadow-sm { box-shadow: 0 0.125rem 0.8rem rgba(0,0,0,.2) !important; }

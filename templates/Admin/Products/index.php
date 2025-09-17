@@ -15,13 +15,12 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><?= h($this->fetch('title')) ?></title>
 
-  <!-- Bootstrap & FontAwesome (same as inquiries page) -->
+  <!-- Bootstrap & FontAwesome -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
 </head>
 <body class="bg-light admin-products-page">
 
-<!-- Navbar -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
     <a class="navbar-brand" href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'index']) ?>">
@@ -45,9 +44,20 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
 
       <!-- Page Header -->
       <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="mb-0">
-          <i class="fas fa-bag-shopping text-primary me-2"></i> Products
-        </h1>
+        <div class="d-flex align-items-center gap-3">
+          <h1 class="mb-0 d-flex align-items-center gap-2">
+            <i class="fas fa-bag-shopping text-warning"></i>
+            <span>Products</span>
+          </h1>
+
+          <!-- New Product button (pill) -->
+          <?= $this->Html->link(
+                '<i class="fa-solid fa-plus"></i>&nbsp;&nbsp;<span>New Product</span>',
+                ['action' => 'add'],
+                ['escape' => false, 'class' => 'btn btn-new-product']
+          ) ?>
+        </div>
+
         <span class="badge bg-warning text-dark"><?= $total ?> Total</span>
       </div>
 
@@ -76,19 +86,10 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
                 <tbody>
                 <?php foreach ($products as $p): ?>
                   <tr>
-                    <!-- # Product -->
                     <td class="text-center"><?= $this->Number->format($p->product_id) ?></td>
-
-                    <!-- Category (plain text, not a link) -->
                     <td><?= $p->hasValue('category') ? h($p->category->category_name) : '—' ?></td>
-
-                    <!-- Name -->
                     <td class="fw-semibold"><?= h($p->product_name) ?></td>
-
-                    <!-- Price -->
                     <td class="text-end">$<?= $this->Number->precision($p->price, 2) ?></td>
-
-                    <!-- Image -->
                     <td class="text-center">
                       <?php if (!empty($p->image_url)): ?>
                         <div class="thumb-square">
@@ -98,18 +99,12 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
                         <div class="avatar-circle"><?= strtoupper(substr(h($p->product_name ?? 'P'),0,1)) ?></div>
                       <?php endif; ?>
                     </td>
-
-                    <!-- Sales -->
                     <td class="text-end"><?= $p->sales !== null ? $this->Number->format($p->sales) : '—' ?></td>
-
-                    <!-- Created At -->
                     <td class="text-center">
                       <?php $dt = $p->created_at ?? null; $isDate = $dt instanceof \DateTimeInterface; ?>
                       <div><?= $isDate ? $dt->format('M d, Y') : h($p->created_at) ?></div>
                       <div><?= $isDate ? $dt->format('h:i A') : '' ?></div>
                     </td>
-
-                    <!-- Actions -->
                     <td class="text-center">
                       <div class="btn-group">
                         <?= $this->Html->link(
@@ -135,7 +130,6 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
               </table>
             </div>
 
-            <!-- Pagination -->
             <nav class="p-3">
               <ul class="pagination pagination-sm justify-content-end mb-0">
                 <li class="page-item"><?= $this->Paginator->prev('‹ Prev', ['class'=>'page-link']) ?></li>
@@ -157,8 +151,26 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
 body.admin-products-page{
   min-height:100vh;
   background: radial-gradient(120% 140% at 20% 0%, #a49e9e 0%, #423a3a 60%, #141212 100%);
-  font-size: 1.08rem; /* bigger global text */
+  font-size: 1.08rem;
 }
+
+/* "New Product" pill */
+.btn-new-product{
+  display:inline-flex; align-items:center; gap:.5rem;
+  padding:.85rem 1.4rem;
+  border-radius:999px;
+  border:0;
+  font-weight:800;
+  letter-spacing:.02em;
+  color:#0f0a00;
+  background:linear-gradient(180deg,#F2C233 0%, #D0890F 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.35),
+    0 10px 18px rgba(0,0,0,.25);
+  text-decoration:none;
+}
+.btn-new-product:hover{ filter:brightness(1.05); color:#0f0a00; }
+.btn-new-product i{ font-weight:900; }
 
 /* Card & Table */
 .card { border: none; border-radius: 12px; }
@@ -166,7 +178,7 @@ body.admin-products-page{
 .table thead th{
   background-color:#212529 !important;
   color:#fff; font-weight:700;
-  font-size:1.15rem; /* bigger header text */
+  font-size:1.15rem;
   padding:1.2rem;
 }
 .table tbody td{
@@ -178,19 +190,19 @@ body.admin-products-page{
 
 /* Column alignment & spacing */
 .table thead th:nth-child(1),
-.table tbody td:nth-child(1){ width:80px; text-align:center; } /* # Product */
+.table tbody td:nth-child(1){ width:80px; text-align:center; }
 .table thead th:nth-child(2),
-.table tbody td:nth-child(2){ min-width:160px; }           /* Category (text) */
+.table tbody td:nth-child(2){ min-width:160px; }
 .table thead th:nth-child(3),
-.table tbody td:nth-child(3){ min-width:240px; }           /* Product Name */
+.table tbody td:nth-child(3){ min-width:240px; }
 .table thead th:nth-child(4),
-.table tbody td:nth-child(4){ min-width:120px; text-align:right; } /* Price */
+.table tbody td:nth-child(4){ min-width:120px; text-align:right; }
 .table thead th:nth-child(5),
-.table tbody td:nth-child(5){ min-width:140px; text-align:center; }/* Image */
+.table tbody td:nth-child(5){ min-width:140px; text-align:center; }
 .table thead th:nth-child(6),
-.table tbody td:nth-child(6){ min-width:120px; text-align:right; } /* Sales */
+.table tbody td:nth-child(6){ min-width:120px; text-align:right; }
 .table thead th:nth-child(7),
-.table tbody td:nth-child(7){ min-width:180px; text-align:center; }/* Created At */
+.table tbody td:nth-child(7){ min-width:180px; text-align:center; }
 
 /* Image thumbnails */
 .thumb-square{
