@@ -1,0 +1,3 @@
+body {
+    font-size: inherit !important; /* removes Bootstrap’s font-size */
+}

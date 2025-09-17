@@ -17,6 +17,8 @@
     <!-- Admin overrides LAST -->
     <?= $this->Html->css('admin') ?>
 
+    <?= $this->Html->css('custom') ?>
+
     <!-- (Optional) safety styles; move to admin.css when stable -->
     <style>
       body.admin {
