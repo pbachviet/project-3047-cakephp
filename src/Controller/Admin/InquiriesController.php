@@ -5,6 +5,8 @@ namespace App\Controller\Admin;
 
 use App\Controller\AppController;
 use Cake\Http\Exception\NotFoundException;
+use Cake\Mailer\Mailer;
+use Cake\I18n\FrozenTime;
 
 class InquiriesController extends AppController
 {
@@ -84,4 +86,40 @@ class InquiriesController extends AppController
         }
         return $this->redirect(['action' => 'index']);
     }
+    public function reply($id = null)
+    {
+        $this->request->allowMethod(['post']);
+
+        $inquiry = $this->Inquiries->get($id);
+
+        $to = $this->request->getData('to');
+        $subject = $this->request->getData('subject');
+        $message = $this->request->getData('message');
+
+        try {
+            // send email
+            $mailer = new Mailer('default');
+            $mailer->setFrom(['no-reply@yourapp.com' => 'Admin'])
+                ->setTo($to)
+                ->setSubject($subject)
+                ->deliver($message);
+
+            // update inquiry as replied
+            if ($this->Inquiries->hasField('replied')) {
+                $inquiry->replied = 1;
+            }
+            if ($this->Inquiries->hasField('replied_at')) {
+                $inquiry->replied_at = FrozenTime::now();
+            }
+
+            $this->Inquiries->save($inquiry);
+
+            $this->Flash->success(__('Reply sent successfully.'));
+        } catch (\Exception $e) {
+            $this->Flash->error(__('Failed to send reply: {0}', $e->getMessage()));
+        }
+
+        return $this->redirect(['action' => 'view', $id]);
+    }
+
 }

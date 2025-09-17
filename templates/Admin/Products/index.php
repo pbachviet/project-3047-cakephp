@@ -1,4 +1,8 @@
 <?php
+/**
+ * @var \App\View\AppView $this
+ * @var \Cake\Datasource\ResultSetInterface|\Cake\Collection\CollectionInterface $products
+ */
 $this->assign('title', 'Products');
 
 $isCountable = is_countable($products) || (is_object($products) && method_exists($products, 'count'));
@@ -7,256 +11,205 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= h($this->fetch('title')) ?></title>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-<style>
-body.admin-products-page {
-    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #f0f2f5;
-    color: #1f2937;
-    margin: 0;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><?= h($this->fetch('title')) ?></title>
 
-.navbar {
-    background: #1e293b;
-    color: #fff;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 2rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-.navbar a {color: #fff; text-decoration: none; font-weight: 600; transition: 0.2s;}
-.navbar a:hover {opacity: 0.8;}
-.navbar .user-info {display: flex; align-items: center; gap: 1rem;}
-
-.page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 2rem;
-}
-.page-header h1 {
-    font-size: 1.8rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-.page-header .badge {
-    background-color: #facc15;
-    color: #1f2937;
-    font-weight: 600;
-    padding: 5px 12px;
-    border-radius: 12px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-}
-
-}
-
-.card {
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-    margin: 0 2rem 2rem 2rem;
-    overflow: hidden;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-
-.table-responsive {
-    overflow-x:auto;
-    
-}
-table {
-    width: 100%;
-    border-collapse: collapse;
-    border-spacing: 0;
-    min-width: 900px;
-    border-radius: 16px; 
-    overflow: hidden;
-}
-thead {
-    background: #2563eb;
-    color: #fff;
-}
-thead th {
-    padding: 16px;
-    text-align: left;
-    font-weight: 600;
-}
-thead th a {
-    color: #fff;           
-    text-decoration: none; 
-    display: inline-flex;  
-    align-items: center;
-    gap: 0.3rem;            
-}
-
-
-table th:first-child,
-table td:first-child {
-    padding-left: 20px; 
-}
-
-table th,
-table td {
-    padding-right: 10px;
-    padding-top: 10px;
-    padding-bottom: 10px;
-}
-tbody tr {
-    background: #f9fafb;
-    transition: transform 0.3s ease, background 0.3s ease;
-}
-tbody tr:hover {
-    background: #e0f2fe;
-}
-td {padding: 12px 15px; vertical-align: middle;}
-
-.product-thumb {
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid #e2e8f0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.product-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.btn-group {display: flex; gap: 6px;}
-.btn {
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s;
-}
-.btn-primary {
-    background: #2563eb; color: #fff;
-}
-.btn-primary:hover {background: #1e40af;}
-.btn-secondary {
-    background: #6b7280; color: #fff;
-}
-.btn-secondary:hover {background: #4b5563;}
-.btn-danger {
-    background: #dc2626; color: #fff;
-}
-.btn-danger:hover {background: #b91c1c;}
-
-.pagination {
-    display: flex; gap: 0.25rem;
-    justify-content: flex-end; padding: 1rem;
-}
-.page-link {
-    padding: 6px 12px;
-    border-radius: 8px;
-    background: #f3f4f6;
-    color: #1f2937;
-    text-decoration: none;
-    transition: 0.2s;
-}
-.page-item.active .page-link {background: #2563eb; color: #fff;}
-.page-link:hover {background: #e0e7ff;}
-
-@media (max-width: 900px) {
-    .page-header {flex-direction: column; align-items: flex-start; gap:0.5rem;}
-    table {min-width: 600px;}
-}
-</style>
+  <!-- Bootstrap & FontAwesome (same as inquiries page) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
 </head>
-<body class="admin-products-page">
+<body class="bg-light admin-products-page">
 
 <!-- Navbar -->
-<nav class="navbar">
-    <a href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'index']) ?>">
-        <i class="fas fa-shield-halved"></i> Admin Panel
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'index']) ?>">
+      <i class="fas fa-shield-alt me-2"></i> Admin Panel
     </a>
-    <div class="user-info">
-        <span><i class="fas fa-user-circle"></i> <?= h($this->Identity->get('email') ?? 'Administrator') ?></span>
-        <a href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'logout']) ?>" class="btn btn-secondary">Logout</a>
+    <div class="navbar-nav ms-auto">
+      <span class="navbar-text me-3">
+        <i class="fas fa-user-circle me-1"></i>
+        <?= h($this->Identity->get('email') ?? 'Administrator') ?>
+      </span>
+      <a href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'logout']) ?>" class="btn btn-outline-light btn-sm">
+        <i class="fas fa-sign-out-alt me-1"></i> Logout
+      </a>
     </div>
+  </div>
 </nav>
 
-<!-- Page Header -->
-<div class="page-header">
-    <h1><i class="fas fa-bag-shopping"></i> Products</h1>
-    <span class="badge"><?= $total ?> Total</span>
-</div>
+<div class="container-fluid mt-4">
+  <div class="row">
+    <div class="col-12">
 
-<!-- Card Table -->
-<div class="card">
-    <div class="table-responsive">
-        <table>
-            <thead>
-                <tr>
-                <th><?= $this->Paginator->sort('product_id', 'Product') ?></th>
-                <th><?= $this->Paginator->sort('category_id', 'Category') ?></th>
-                <th><?= $this->Paginator->sort('product_name', 'Product Name') ?></th>
-                <th class="text-end"><?= $this->Paginator->sort('price', 'Price') ?></th>
-                <th>Image</th>
-                <th class="text-end"><?= $this->Paginator->sort('sales', 'Sales') ?></th>
-                <th><?= $this->Paginator->sort('created_at', 'Created At') ?></th>
-                <th class="text-center">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($products as $p): ?>
-                <tr>
-                    <td><?= $this->Number->format($p->product_id) ?></td>
-                    <td>
-                        <?php if ($p->hasValue('category')): ?>
-                            <?= $this->Html->link(h($p->category->category_name), ['prefix'=>'Admin','controller'=>'Categories','action'=>'view',$p->category->category_id]) ?>
-                        <?php else: ?>
-                            <span class="text-muted">—</span>
-                        <?php endif; ?>
-                    </td>
+      <!-- Page Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">
+          <i class="fas fa-bag-shopping text-primary me-2"></i> Products
+        </h1>
+        <span class="badge bg-warning text-dark"><?= $total ?> Total</span>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <?php if ($total === 0): ?>
+            <div class="empty-state text-center py-5">
+              <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+              <h3 class="text-muted">No Products Yet</h3>
+            </div>
+          <?php else: ?>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                  <tr>
+                    <th class="text-center"><i class="fas fa-hashtag me-1"></i> Product</th>
+                    <th><i class="fas fa-layer-group me-1"></i> Category</th>
+                    <th><i class="fas fa-tag me-1"></i> Product Name</th>
+                    <th class="text-end"><i class="fas fa-dollar-sign me-1"></i> Price</th>
+                    <th class="text-center"><i class="fas fa-image me-1"></i> Image</th>
+                    <th class="text-end"><i class="fas fa-chart-line me-1"></i> Sales</th>
+                    <th class="text-center"><i class="fas fa-clock me-1"></i> Created At</th>
+                    <th class="text-center" style="width: 190px;"><i class="fas fa-cog me-1"></i> Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($products as $p): ?>
+                  <tr>
+                    <!-- # Product -->
+                    <td class="text-center"><?= $this->Number->format($p->product_id) ?></td>
+
+                    <!-- Category (plain text, not a link) -->
+                    <td><?= $p->hasValue('category') ? h($p->category->category_name) : '—' ?></td>
+
+                    <!-- Name -->
                     <td class="fw-semibold"><?= h($p->product_name) ?></td>
-                    <td><?= $this->Number->precision($p->price, 2) ?></td>
-                    <td>
-                        <div class="product-thumb">
-                            <?= $this->Html->image((string)$p->image_url, ['alt'=>$p->product_name]) ?>
-                        </div>
-                    </td>
-                    <td><?= $p->sales ?? '—' ?></td>
-                    <td><?= h($p->created_at) ?></td>
-                    <td>
-                        <div class="btn-group">
-                            <?= $this->Html->link('<i class="fas fa-eye"></i> View', ['action'=>'view', $p->product_id], ['escape'=>false,'class'=>'btn btn-primary']) ?>
-                            <?= $this->Html->link('<i class="fas fa-pen"></i> Edit', ['action'=>'edit', $p->product_id], ['escape'=>false,'class'=>'btn btn-secondary']) ?>
-                            <?= $this->Form->postLink('<i class="fas fa-trash"></i> Delete', ['action'=>'delete', $p->product_id], ['escape'=>false,'class'=>'btn btn-danger','confirm'=>'Are you sure?']) ?>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
 
-    <!-- Pagination -->
-    <div class="pagination-container">
-        <ul class="pagination">
-            <?= $this->Paginator->first('« First') ?>
-            <?= $this->Paginator->prev('‹ Prev') ?>
-            <?= $this->Paginator->numbers() ?>
-            <?= $this->Paginator->next('Next ›') ?>
-            <?= $this->Paginator->last('Last »') ?>
-        </ul>
+                    <!-- Price -->
+                    <td class="text-end">$<?= $this->Number->precision($p->price, 2) ?></td>
+
+                    <!-- Image -->
+                    <td class="text-center">
+                      <?php if (!empty($p->image_url)): ?>
+                        <div class="thumb-square">
+                          <?= $this->Html->image((string)$p->image_url, ['alt'=>$p->product_name]) ?>
+                        </div>
+                      <?php else: ?>
+                        <div class="avatar-circle"><?= strtoupper(substr(h($p->product_name ?? 'P'),0,1)) ?></div>
+                      <?php endif; ?>
+                    </td>
+
+                    <!-- Sales -->
+                    <td class="text-end"><?= $p->sales !== null ? $this->Number->format($p->sales) : '—' ?></td>
+
+                    <!-- Created At -->
+                    <td class="text-center">
+                      <?php $dt = $p->created_at ?? null; $isDate = $dt instanceof \DateTimeInterface; ?>
+                      <div><?= $isDate ? $dt->format('M d, Y') : h($p->created_at) ?></div>
+                      <div><?= $isDate ? $dt->format('h:i A') : '' ?></div>
+                    </td>
+
+                    <!-- Actions -->
+                    <td class="text-center">
+                      <div class="btn-group">
+                        <?= $this->Html->link(
+                              '<i class="fas fa-eye"></i> View',
+                              ['action'=>'view', $p->product_id],
+                              ['escape'=>false,'class'=>'btn btn-sm btn-primary']
+                            ) ?>
+                        <?= $this->Html->link(
+                              '<i class="fas fa-pen"></i> Edit',
+                              ['action'=>'edit', $p->product_id],
+                              ['escape'=>false,'class'=>'btn btn-sm btn-secondary']
+                            ) ?>
+                        <?= $this->Form->postLink(
+                              '<i class="fas fa-trash-alt"></i> Delete',
+                              ['action'=>'delete', $p->product_id],
+                              ['escape'=>false,'class'=>'btn btn-sm btn-danger','confirm'=>'Are you sure you want to delete this product?']
+                            ) ?>
+                      </div>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <nav class="p-3">
+              <ul class="pagination pagination-sm justify-content-end mb-0">
+                <li class="page-item"><?= $this->Paginator->prev('‹ Prev', ['class'=>'page-link']) ?></li>
+                <li class="page-item"><?= $this->Paginator->next('Next ›', ['class'=>'page-link']) ?></li>
+              </ul>
+            </nav>
+          <?php endif; ?>
+        </div>
+      </div>
+
     </div>
+  </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+/* Background like inquiries */
+body.admin-products-page{
+  min-height:100vh;
+  background: radial-gradient(120% 140% at 20% 0%, #a49e9e 0%, #423a3a 60%, #141212 100%);
+  font-size: 1.08rem; /* bigger global text */
+}
+
+/* Card & Table */
+.card { border: none; border-radius: 12px; }
+.table { border-radius: 12px; overflow: hidden; font-size: 1.06rem; }
+.table thead th{
+  background-color:#212529 !important;
+  color:#fff; font-weight:700;
+  font-size:1.15rem; /* bigger header text */
+  padding:1.2rem;
+}
+.table tbody td{
+  font-size:1.50rem;
+  padding:1.1rem;
+  vertical-align:middle;
+}
+.table tbody tr:hover{ background-color:#f8f9fa; }
+
+/* Column alignment & spacing */
+.table thead th:nth-child(1),
+.table tbody td:nth-child(1){ width:80px; text-align:center; } /* # Product */
+.table thead th:nth-child(2),
+.table tbody td:nth-child(2){ min-width:160px; }           /* Category (text) */
+.table thead th:nth-child(3),
+.table tbody td:nth-child(3){ min-width:240px; }           /* Product Name */
+.table thead th:nth-child(4),
+.table tbody td:nth-child(4){ min-width:120px; text-align:right; } /* Price */
+.table thead th:nth-child(5),
+.table tbody td:nth-child(5){ min-width:140px; text-align:center; }/* Image */
+.table thead th:nth-child(6),
+.table tbody td:nth-child(6){ min-width:120px; text-align:right; } /* Sales */
+.table thead th:nth-child(7),
+.table tbody td:nth-child(7){ min-width:180px; text-align:center; }/* Created At */
+
+/* Image thumbnails */
+.thumb-square{
+  width:50px; height:50px; border-radius:8px; overflow:hidden;
+  border:1px solid #e0e0e0; display:inline-flex; align-items:center; justify-content:center;
+}
+.thumb-square img{ width:100%; height:100%; object-fit:cover; }
+
+/* Fallback avatar */
+.avatar-circle{
+  width:40px; height:40px;
+  background:linear-gradient(135deg,#eab308 0%,#a16207 100%);
+  border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:600; font-size:.95rem;
+}
+
+/* Buttons */
+.btn-group .btn{ margin-right:4px; }
+</style>
 
 </body>
 </html>
