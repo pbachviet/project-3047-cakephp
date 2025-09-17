@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
-use App\Controller\AppController;
+
 use Cake\Http\Exception\NotFoundException;
 use Cake\Mailer\Mailer;
 use Cake\I18n\FrozenTime;

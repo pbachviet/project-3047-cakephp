@@ -25,4 +25,11 @@ class AppController extends BaseController
         // (adjust if your login is elsewhere)
         $this->Authentication->addUnauthenticatedActions(['login', 'logout']);
     }
+
+    public function beforeRender(EventInterface $event): void
+    {
+        parent::beforeRender($event);
+        $this->viewBuilder()->setLayout('admin');   
+    }
+
 }

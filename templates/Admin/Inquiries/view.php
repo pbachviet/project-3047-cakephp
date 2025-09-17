@@ -63,7 +63,7 @@
         .pill{display:inline-block;padding:.2rem .55rem;border-radius:999px;border:1px solid #e5e7eb;background:#f7f7f7;font-weight:700;font-size:.85rem;color:#374151}
         .msg{margin-top:10px;background:#fbfbfb;border:1px solid var(--line);border-radius:14px;padding:16px;color:#111;line-height:1.7;white-space:pre-wrap;word-break:break-word}
         .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-        .tag{background:#f6f7f9;border:1px solid var(--line);border-radius:999px;padding:.3rem .7rem;color:#374151;font-weight:700;font-size:.85rem}
+        .tag{border-radius:999px;padding:.3rem .7rem;color:#374151;font-weight:700;font-size:1.55rem}
         .status-ok{background:#d1fae5;color:#065f46}
         .status-bad{background:#fee2e2;color:#991b1b}
 
@@ -91,6 +91,23 @@
         .btn-surface{background:#f3f4f6;color:#111;border:1px solid #e5e7eb;padding:10px 16px;border-radius:12px;font-weight:700}
         .btn-surface:hover{background:#e5e7eb}
         .btn-strong{padding:10px 16px;border-radius:12px;font-weight:800}
+
+        /* --- FIXES --- */
+        /* Logo text color */
+        .site-header .tag { color:#d4af37; font-weight:700; }
+        .site-header .logo { color:inherit; text-decoration:none; }
+        .site-header .logo:hover .tag { color:#fde68a; }
+
+        /* Modal footer buttons alignment */
+        .modal-footer .btn-surface,
+        .modal-footer .btn.btn-strong {
+            display:inline-flex;
+            align-items:center;
+            height:40px;
+            padding:10px 16px;
+            border-radius:12px;
+            line-height:1;
+        }
     </style>
 </head>
 <body>
@@ -120,7 +137,6 @@
 
         <div class="panel">
             <div class="grid">
-
                 <!-- LEFT -->
                 <div>
                     <div class="kv">
@@ -157,7 +173,6 @@
                         </div>
                     </div>
 
-
                     <div class="kv" style="border-bottom:none;">
                         <strong>Message</strong>
                         <div class="msg"><?= h($inquiry->message ?? '—') ?></div>
@@ -187,7 +202,6 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
 
@@ -213,9 +227,7 @@
       <div class="modal-body">
         <div class="mb-2">
           <label class="muted">To</label>
-          <!-- Readonly visible field -->
           <input class="input" type="email" value="<?= h($inquiry->email) ?>" readonly>
-          <!-- Hidden field that actually posts (controller expects 'to') -->
           <input type="hidden" name="to" value="<?= h($inquiry->email) ?>">
         </div>
         <div class="mb-2">
@@ -232,7 +244,6 @@
       </div>
 
       <div class="modal-footer">
-        <!-- Cancel closes the popup (type=button so it never submits) -->
         <button type="button" class="btn-surface" data-modal-close>Cancel</button>
         <button type="submit" class="btn btn--primary btn-strong"><i class="fa-solid fa-paper-plane"></i> Send reply</button>
       </div>

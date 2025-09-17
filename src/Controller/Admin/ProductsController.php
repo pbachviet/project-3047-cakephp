@@ -21,7 +21,7 @@ class ProductsController extends AppController
 
         $products = $this->paginate($query);
         $this->set(compact('products'));
-        $this->viewBuilder()->setLayout('default'); 
+       
     }
 
     public function view($id = null)

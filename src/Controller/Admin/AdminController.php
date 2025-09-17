@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
-use App\Controller\AppController;
+
 use Cake\Event\EventInterface; 
 /**
  * Admin Controller
@@ -12,6 +12,7 @@ use Cake\Event\EventInterface;
  */
 class AdminController extends AppController
 {
+  
     /**
      * Index method
      *
