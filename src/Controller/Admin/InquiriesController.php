@@ -86,36 +86,33 @@ class InquiriesController extends AppController
         }
         return $this->redirect(['action' => 'index']);
     }
+
     public function reply($id = null)
     {
         $this->request->allowMethod(['post']);
 
         $inquiry = $this->Inquiries->get($id);
 
-        $to = $this->request->getData('to');
-        $subject = $this->request->getData('subject');
-        $message = $this->request->getData('message');
+        $to       = (string)$this->request->getData('to');
+        $subject  = (string)$this->request->getData('subject');
+        $message  = (string)$this->request->getData('message');
 
         try {
-            // send email
-            $mailer = new Mailer('default');
+            $mailer = new \Cake\Mailer\Mailer('default');
             $mailer->setFrom(['no-reply@yourapp.com' => 'Admin'])
                 ->setTo($to)
                 ->setSubject($subject)
                 ->deliver($message);
 
-            // update inquiry as replied
-            if ($this->Inquiries->hasField('replied')) {
-                $inquiry->replied = 1;
-            }
-            if ($this->Inquiries->hasField('replied_at')) {
-                $inquiry->replied_at = FrozenTime::now();
-            }
+            // mark as replied (boolean flag)
+            $inquiry->replied = 1;
 
-            $this->Inquiries->save($inquiry);
-
-            $this->Flash->success(__('Reply sent successfully.'));
-        } catch (\Exception $e) {
+            if (!$this->Inquiries->save($inquiry)) {
+                $this->Flash->error(__('Reply sent but failed to update status.'));
+            } else {
+                $this->Flash->success(__('Reply sent successfully.'));
+            }
+        } catch (\Throwable $e) {
             $this->Flash->error(__('Failed to send reply: {0}', $e->getMessage()));
         }
 

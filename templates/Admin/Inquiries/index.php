@@ -62,53 +62,75 @@ $count = is_countable($inquiries) ? count($inquiries) : (is_object($inquiries) &
                     <th><i class="fas fa-phone me-1"></i> Phone</th>
                     <th><i class="fas fa-comment me-1"></i> Message</th>
                     <th><i class="fas fa-clock me-1"></i> Date &amp; Time</th>
+                    <th><i class="fas fa-check-circle me-1"></i> Status</th>
                     <th style="width: 150px;" class="text-center"><i class="fas fa-cog me-1"></i> Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   <?php foreach ($inquiries as $inq): ?>
                     <?php
-                      // Build safe links
+                      // Safe build links
+                      $name = (string)($inq->user_name ?? '');
                       $email = (string)($inq->email ?? '');
-                      $mailHref = 'mailto:' . $email;
+                      $mailHref = $email ? 'mailto:' . $email : '#';
 
                       $phoneRaw = (string)($inq->phonenumber ?? '');
                       $phoneDigits = preg_replace('/\D+/', '', $phoneRaw) ?? '';
-                      $telHref = 'tel:' . $phoneDigits; // href uses digits only
-                      $phoneDisplay = chunk_split($phoneRaw, 3, ' '); // keep your spaced display
+                      $telHref = $phoneDigits ? ('tel:' . $phoneDigits) : '#';
+                      $phoneDisplay = $phoneRaw !== '' ? chunk_split($phoneRaw, 3, ' ') : '';
+
+                      // Datetime guard
+                      $dt = $inq->inquiry_time ?? $inq->created ?? null;
+
+                      // Replied status (works with either boolean `replied` or timestamp `replied_at`)
+                      $isReplied = !empty($inq->replied) || !empty($inq->replied_at);
                     ?>
                     <tr>
                       <td>
                         <div class="d-flex align-items-center">
-                          <div class="avatar-circle me-2"><?= strtoupper(substr(h($inq->user_name),0,1)) ?></div>
-                          <?= h($inq->user_name) ?>
+                          <div class="avatar-circle me-2"><?= strtoupper(substr(h($name),0,1)) ?></div>
+                          <?= h($name) ?>
                         </div>
                       </td>
 
-                      <!-- Email: clickable mailto -->
                       <td>
-                        <a class="link-soft" href="<?= h($mailHref) ?>" title="Email <?= h($inq->user_name) ?>">
-                          <i class="fas fa-envelope-open text-primary me-2"></i><?= h($email) ?>
-                        </a>
+                        <?php if ($email): ?>
+                          <a class="link-soft" href="<?= h($mailHref) ?>" title="Email <?= h($name) ?>">
+                            <i class="fas fa-envelope-open text-primary me-2"></i><?= h($email) ?>
+                          </a>
+                        <?php else: ?>
+                          <span class="text-muted">—</span>
+                        <?php endif; ?>
                       </td>
 
-                      <!-- Phone: clickable tel -->
                       <td>
                         <i class="fas fa-phone text-success me-2"></i>
                         <?php if ($phoneDigits): ?>
-                          <a class="link-soft" href="<?= h($telHref) ?>" title="Call <?= h($inq->user_name) ?>">
+                          <a class="link-soft" href="<?= h($telHref) ?>" title="Call <?= h($name) ?>">
                             <?= h($phoneDisplay) ?>
                           </a>
                         <?php else: ?>
-                          <?= h($phoneDisplay) ?>
+                          <span class="text-muted">—</span>
                         <?php endif; ?>
                       </td>
 
                       <td><?= h($inq->message) ?></td>
 
                       <td>
-                        <div><?= $inq->inquiry_time->format('M d, Y') ?></div>
-                        <div><?= $inq->inquiry_time->format('h:i A') ?></div>
+                        <?php if ($dt): ?>
+                          <div><?= $dt->format('M d, Y') ?></div>
+                          <div><?= $dt->format('h:i A') ?></div>
+                        <?php else: ?>
+                          <span class="text-muted">—</span>
+                        <?php endif; ?>
+                      </td>
+
+                      <td>
+                        <?php if ($isReplied): ?>
+                          <span class="badge-soft badge-soft-success"><i class="fa-solid fa-check me-1"></i> Replied</span>
+                        <?php else: ?>
+                          <span class="badge-soft badge-soft-danger"><i class="fa-regular fa-hourglass-half me-1"></i> Not Replied</span>
+                        <?php endif; ?>
                       </td>
 
                       <td class="text-center">
@@ -161,6 +183,15 @@ body.admin-inquiries-page{
 /* Subtle link styling so email/phone look clickable but match the theme */
 .table a.link-soft { color: #0d6efd; text-decoration: none; }
 .table a.link-soft:hover { text-decoration: underline; }
+
+/* Soft rounded status badges (look good with larger row text) */
+.badge-soft{
+  display:inline-flex; align-items:center; gap:.35rem;
+  padding:.35rem .6rem; border-radius:999px; font-weight:700; font-size:.95rem;
+  border:1px solid transparent;
+}
+.badge-soft-success{ background:#d1fae5; color:#065f46; border-color:#10b981; }
+.badge-soft-danger{ background:#fee2e2; color:#991b1b; border-color:#ef4444; }
 </style>
 
 </body>

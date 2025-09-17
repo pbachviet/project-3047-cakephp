@@ -149,14 +149,14 @@
                     <div class="kv">
                         <strong>Status</strong>
                         <div>
-                            <?php $isReplied = !empty($inquiry->replied) || !empty($inquiry->replied_at); ?>
-                            <?php if ($isReplied): ?>
-                                <span class="tag status-ok">Replied</span>
+                            <?php if (!empty($inquiry->replied) && $inquiry->replied == 1): ?>
+                                <span class="tag" style="background:#d1fae5; color:#065f46; border:1px solid #10b981;">Replied</span>
                             <?php else: ?>
-                                <span class="tag status-bad">Not Replied</span>
+                                <span class="tag" style="background:#fee2e2; color:#991b1b; border:1px solid #ef4444;">Not Replied</span>
                             <?php endif; ?>
                         </div>
                     </div>
+
 
                     <div class="kv" style="border-bottom:none;">
                         <strong>Message</strong>
