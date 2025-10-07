@@ -37,8 +37,6 @@
     </div>
 </div>
 
-
-
 <style>
     .product-view-container {
         max-width: 900px;

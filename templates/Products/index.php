@@ -28,7 +28,6 @@
         </button>
     </div>
 
-
     <div class="card-container">
         <?php foreach ($products as $product): ?>
             <div class="product-card" data-url="<?= $this->Url->build(['controller' => 'Products', 'action' => 'view', $product->product_id]) ?>">
@@ -49,8 +48,6 @@
                             : '—' ?>
                     </p>
                     <p><strong>Price:</strong> $<?= $this->Number->format($product->price) ?></p>
-                    <p><strong>Sales:</strong> <?= $product->sales === null ? '0' : $this->Number->format($product->sales) ?></p>
-                    <p><small>Added: <?= h($product->created_at) ?></small></p>
                 </div>
                 <div class="product-actions">
                     <?= $this->Html->link(
@@ -76,8 +73,6 @@
             });
         });
     </script>
-
-
 
     <div id="cart-sidebar" class="cart-sidebar">
         <div class="cart-header">

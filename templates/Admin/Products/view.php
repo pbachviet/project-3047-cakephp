@@ -11,7 +11,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title><?= h($product->product_name) ?> • Admin</title>
 
-    <!-- Your existing bundles (safe to keep) -->
     <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake']) ?>
 
     <!-- Icons (optional) -->
@@ -21,8 +20,8 @@
         --bg-1:#141212;
         --bg-2:#3d3535;
         --card:#1b1717cc; 
-        --text:#f5f5f5;       /* brighter main text */
-        --muted:#d0ccc7;      /* lighter muted text */
+        --text:#f5f5f5;       
+        --muted:#d0ccc7;      
         --gold:#eab308;
         --gold-2:#a16207;
         --line:#2b2525;
@@ -117,7 +116,7 @@
 
     .details{
         display:grid;gap:18px;
-        color:#111; /* ensure visible text */
+        color:#111; 
         font-size:1rem;
     }
     .kv{
@@ -147,7 +146,6 @@
     }
     .desc p{ margin:0; line-height:1.7; color:var(--text); font-size:1rem; }
 
-    /* side rail */
     .rail{
         margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;
     }

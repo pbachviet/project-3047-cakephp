@@ -73,7 +73,7 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
               <table class="table table-hover mb-0 align-middle">
                 <thead class="table-dark">
                   <tr>
-                    <th class="text-center"><i class="fas fa-hashtag me-1"></i> Product</th>
+                    <!-- <th class="text-center"><i class="fas fa-hashtag me-1"></i> Product</th> -->
                     <th><i class="fas fa-layer-group me-1"></i> Category</th>
                     <th><i class="fas fa-tag me-1"></i> Product Name</th>
                     <th class="text-end"><i class="fas fa-dollar-sign me-1"></i> Price</th>
@@ -86,7 +86,7 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
                 <tbody>
                 <?php foreach ($products as $p): ?>
                   <tr>
-                    <td class="text-center"><?= $this->Number->format($p->product_id) ?></td>
+                    <!-- <td class="text-center"><?= $this->Number->format($p->product_id) ?></td> -->
                     <td><?= $p->hasValue('category') ? h($p->category->category_name) : '—' ?></td>
                     <td class="fw-semibold"><?= h($p->product_name) ?></td>
                     <td class="text-end">$<?= $this->Number->precision($p->price, 2) ?></td>
