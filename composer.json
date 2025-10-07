@@ -13,7 +13,8 @@
         "crabstudio/recaptcha": "^4.1",
         "mobiledetect/mobiledetectlib": "^4.8.03",
         "stripe/stripe-php": "10.0",
-        "symfony/dotenv": "6.4"
+        "symfony/dotenv": "6.4",
+        "ugie-cake/cakephp-content-blocks": "^1.3"
     },
     "require-dev": {
         "cakephp/bake": "^3.0.0",

@@ -41,5 +41,6 @@ class AppView extends View
 
         // Load helpers
         $this->loadHelper('Authentication.Identity');
+        $this->loadHelper('ContentBlocks.ContentBlock');
     }
 }

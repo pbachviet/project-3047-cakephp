@@ -276,16 +276,16 @@
                             'height' => '55',
                             'class' => 'logo-img'
                         ]) . ' <span class="brand-name">SNACK & BOLD</span>',
-                        ['controller' => 'Homepage', 'action' => 'index'],
+                        ['prefix' => false, 'controller' => 'Homepage', 'action' => 'index'],
                         ['escape' => false, 'class' => 'logo-section']
                     ) ?>
                 </a>
 
                 <nav class="main-nav">
                     <ul>
-                        <li><?= $this->Html->link('FIND OUT MORE', ['controller' => 'FindOutMore', 'action' => 'index'], ['class' => 'nav-link']) ?></li>
-                        <li><?= $this->Html->link('PRODUCTS', ['controller' => 'Products', 'action' => 'index'], ['class' => 'nav-link']) ?></li>
-                        <li><?= $this->Html->link('CONTACT US', ['controller' => 'InquiryPage', 'action' => 'index'], ['class' => 'nav-link']) ?></li>
+                        <li><?= $this->Html->link('FIND OUT MORE', ['prefix' => false, 'controller' => 'FindOutMore', 'action' => 'index'], ['class' => 'nav-link']) ?></li>
+                        <li><?= $this->Html->link('PRODUCTS', ['prefix' => false, 'controller' => 'Products', 'action' => 'index'], ['class' => 'nav-link']) ?></li>
+                        <li><?= $this->Html->link('CONTACT US', ['prefix' => false, 'controller' => 'InquiryPage', 'action' => 'index'], ['class' => 'nav-link']) ?></li>
                     </ul>
                 </nav>
 

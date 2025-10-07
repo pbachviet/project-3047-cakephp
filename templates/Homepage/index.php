@@ -377,29 +377,29 @@
 
             <!-- HERO -->
             <section class="hero">
-                <h1>Your favourite snacks, delivered fast</h1>
-                <p>Browse the menu, add to cart, and checkout — all in your browser.</p>
+                <h1><?= $this->ContentBlock->text('home-hero-title') ?: 'Your favourite snacks, delivered fast' ?></h1>
+                <p><?= $this->ContentBlock->html('home-hero-subtitle') ?: 'Browse the menu, add to cart, and checkout — all in your browser.' ?></p>
                 <a href="../products/">
-                    <button class="add-cart-btn">Shop Now!</button>
+                    <button class="add-cart-btn"><?= $this->ContentBlock->text('home-hero-button') ?: 'Shop Now!' ?></button>
                 </a>  
             </section>
 
             <!-- ABOUT -->
             <div class="section-header">
-                <span class="category">OUR STORY</span>
+                <span class="category"><?= $this->ContentBlock->text('about-section-title') ?: 'OUR STORY' ?></span>
             </div>
 
             <section class="about-section">
                 <div class="about-text">
-                    <h2>Welcome to Salty & Bold</h2>
-                    <p>At Salty & Bold, we believe that snacking should be an experience, not just a necessity. Founded in 2020, our mission has been to source and create the most exceptional snacks from around the world, delivering them directly to your door.</p>
-                    <p>We work directly with artisan producers and small-batch manufacturers to bring you unique flavors and high-quality ingredients you won't find anywhere else. From savory to sweet, traditional to innovative, our curated selection promises to delight your taste buds.</p>
-                    <p>Our commitment extends beyond great snacks — we're dedicated to sustainability, ethical sourcing, and creating positive impact in our community.</p>
+                    <h2><?= $this->ContentBlock->text('about-heading') ?: 'Welcome to Salty & Bold' ?></h2>
+                    <p><?= $this->ContentBlock->html('about-paragraph-1') ?: 'At Salty & Bold, we believe that snacking should be an experience...' ?></p>
+                    <p><?= $this->ContentBlock->html('about-paragraph-2') ?: 'We work directly with artisan producers...' ?></p>
+                    <p><?= $this->ContentBlock->html('about-paragraph-3') ?: 'Our commitment extends beyond great snacks...' ?></p>
                 </div>
                 <div class="about-images">
-                    <img src="../img/about-us-homepage-1.jpg" alt="Snack 1">
-                    <img src="../img/about-us-homepage-2.jpg" alt="Snack 2">
-                    <img src="../img/about-us-homepage-3.jpg" alt="Snack 3">
+                    <?= $this->ContentBlock->image('about-image-1') ?: $this->Html->image('about-us-homepage-1.jpg', ['alt' => 'About image 1']) ?>
+                    <?= $this->ContentBlock->image('about-image-2') ?: $this->Html->image('about-us-homepage-2.jpg', ['alt' => 'About image 2']) ?>
+                    <?= $this->ContentBlock->image('about-image-3') ?: $this->Html->image('about-us-homepage-3.jpg', ['alt' => 'About image 3']) ?>
                 </div>
             </section>
 

@@ -6,7 +6,6 @@
  */
 $this->assign('title', 'Admin Dashboard'); 
 
-// Safe, friendly welcome name
 $email = $this->Identity?->get('email') ?? 'Administrator';
 
 $productsCount  = isset($productsCount)  ? (int)$productsCount  : null;
@@ -23,12 +22,12 @@ $inquiriesCount = isset($inquiriesCount) ? (int)$inquiriesCount : null;
 
   <style>
     :root{
-      --gold: #eab308;           /* primary gold */
-      --gold-dark:#a16207;       /* deep gold */
-      --ink:#0f0f0f;             /* background ink */
-      --ink-2:#191919;           /* cards bg */
-      --muted:#b6b6b6;           /* text muted */
-      --ring:rgba(234,179,8,.35);/* gold glow */
+      --gold: #eab308;           
+      --gold-dark:#a16207;       
+      --ink:#0f0f0f;            
+      --ink-2:#191919;          
+      --muted:#b6b6b6;          
+      --ring:rgba(234,179,8,.35);
       --white:#fff;
     }
 
@@ -195,6 +194,21 @@ $inquiriesCount = isset($inquiriesCount) ? (int)$inquiriesCount : null;
           ) ?>
         </div>
       </div>
+
+      <!-- Content Blocks (Admin Only) -->
+      <div class="col-4">
+        <div class="card">
+          <div class="icon"><i class="fa-solid fa-layer-group"></i></div>
+          <h3>Manage Content</h3>
+          <p>Create and edit content blocks for pages and sections.</p>
+          <?= $this->Html->link(
+            'Content Blocks',
+            ['prefix' => 'Admin', 'controller' => 'ContentBlocks', 'action' => 'index'],
+            ['class' => 'btn']
+          ) ?>
+        </div>
+      </div>
+
     </div>
   </div>
 </body>
