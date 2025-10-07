@@ -116,6 +116,7 @@ foreach ($products as $product) {
         </div>
 
         <div class="filter-actions">
+            <a id="applyFilter"></a>
             <button id="resetFilter"><i class="fa fa-rotate-left"></i> Reset</button>
         </div>
     </div>
