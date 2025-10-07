@@ -12,6 +12,9 @@
 
     <!-- PayPal SDK -->
     <script src="https://www.paypal.com/sdk/js?client-id=AeRij1FnzYG0462GN8e4jsSkvBfrzhsnagSwRBdZ3Jfsbf-ptA1tJd8bTLD8cPmhv_e48XpCstvFDlk-&currency=AUD"></script>
+
+    <!-- Stripe SDK -->
+    <script src="https://js.stripe.com/v3/"></script>
 </head>
 
 <div class="checkout-page">
@@ -51,6 +54,7 @@
             <div class="checkout-form card">
                 <h3>Billing & Shipping Details</h3>
                 <?= $this->Form->create(null, ['url' => ['action' => 'processCheckout'], 'class' => 'checkout-form-content']) ?>
+
                     <label for="full_name">Full Name</label>
                     <?= $this->Form->control('full_name', ['label' => false, 'required' => true, 'placeholder' => 'John Doe']) ?>
 
@@ -71,7 +75,11 @@
                         'credit_card' => 'Credit Card',
                         'paypal' => 'PayPal',
                         'bank_transfer' => 'Bank Transfer'
-                    ], ['required' => true, 'empty' => 'Select Payment Method']) ?>
+                    ], ['required' => true, 'empty' => 'Select Payment Method', 'id' => 'payment_method']) ?>
+
+                    <!-- Stripe Card Input -->
+                    <div id="stripe-card-element" style="margin-top: 15px; display:none;"></div>
+                    <div id="stripe-errors" role="alert" style="color:red; margin-top:10px;"></div>
 
                     <!-- Checkout Actions -->
                     <div class="checkout-actions-wrapper">
@@ -82,11 +90,22 @@
                     </div>
 
                     <!-- PayPal Section -->
-                    <div class="paypal-container">
-                        <h4>Or Pay Securely with PayPal</h4>
+                    <div id="paypal-container" style="margin-top:40px; display:none;">
                         <div id="paypal-button-container"></div>
                     </div>
-
+                    
+                    <!-- Bank Transfer Section -->
+                    <div id="bank-transfer-info" style="margin-top:40px; display:none;">
+                        <h4>Bank Transfer Instructions</h4>
+                        <p>Please transfer the total amount to the following account:</p>
+                        <ul>
+                            <li>Bank: Commonwealth Bank</li>
+                            <li>Account Name: Salty & Bold Pty Ltd</li>
+                            <li>BSB: 123-456</li>
+                            <li>Account Number: 98765432</li>
+                        </ul>
+                        <p>Use your full name as the reference. <strong>Your order will be confirmed once we receive the payment.</strong></p>
+                    </div>
                 <?= $this->Form->end() ?>
             </div>
         </div>
@@ -99,46 +118,83 @@
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const form = document.querySelector('.checkout-form-content');
-        form?.addEventListener('submit', function(e) {
-            const requiredFields = form.querySelectorAll('[required]');
-            for (const field of requiredFields) {
-                if (!field.value.trim()) {
-                    alert('Please fill in all required fields before confirming your order.');
-                    e.preventDefault();
-                    return false;
-                }
-            }
-        });
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.checkout-form-content');
+    const paymentSelect = document.getElementById('payment_method');
+    const stripeContainer = document.getElementById('stripe-card-element');
+    const paypalContainer = document.getElementById('paypal-container');
+
+    // Initialize Stripe
+    const stripe = Stripe('pk_test_51SFapwL4CKKceT3ox4Y0MAn2cm3y76XGC9StqHbkjnoOoNaAl9twrs8zZrCeEKK9lkAdPsKNVvoSa3G7JxiclNq800qAGMHu87');
+    const elements = stripe.elements();
+    const card = elements.create('card');
+    card.mount('#stripe-card-element');
+
+    // Show/hide payment sections
+    paymentSelect.addEventListener('change', () => {
+        const val = paymentSelect.value;
+        stripeContainer.style.display = val === 'credit_card' ? 'block' : 'none';
+        paypalContainer.style.display = val === 'paypal' ? 'block' : 'none';
+        document.getElementById('bank-transfer-info').style.display = val === 'bank_transfer' ? 'block' : 'none';
     });
 
+    // Form validation
+    form.addEventListener('submit', async function(e) {
+        const requiredFields = form.querySelectorAll('[required]');
+        for (const field of requiredFields) {
+            if (!field.value.trim()) {
+                alert('Please fill in all required fields.');
+                e.preventDefault();
+                return false;
+            }
+        }
+
+        if (paymentSelect.value === 'credit_card') {
+            e.preventDefault();
+            const { paymentMethod, error } = await stripe.createPaymentMethod({
+                type: 'card',
+                card: card,
+                billing_details: {
+                    name: form.full_name.value,
+                    email: form.email.value
+                }
+            });
+
+            if (error) {
+                document.getElementById('stripe-errors').textContent = error.message;
+            } else {
+                const hiddenInput = document.createElement('input');
+                hiddenInput.setAttribute('type', 'hidden');
+                hiddenInput.setAttribute('name', 'stripePaymentMethodId');
+                hiddenInput.setAttribute('value', paymentMethod.id);
+                form.appendChild(hiddenInput);
+                form.submit();
+            }
+        }
+    });
+
+    // PayPal Buttons
     paypal.Buttons({
         style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal' },
-
-        // Create an order
         createOrder: function(data, actions) {
             return actions.order.create({
-                purchase_units: [{
-                    amount: { value: '<?= number_format($total, 2) ?>' }
-                }]
+                purchase_units: [{ amount: { value: '<?= number_format($total,2) ?>' } }]
             });
         },
-
-        // Capture funds after approval
         onApprove: function(data, actions) {
             return actions.order.capture().then(function(details) {
                 alert('Payment completed by ' + details.payer.name.given_name);
-                document.querySelector('.checkout-form-content').submit();
+                form.submit();
             });
         },
-
         onError: function(err) {
             console.error('PayPal error:', err);
             alert('Something went wrong with PayPal payment.');
         }
     }).render('#paypal-button-container');
+});
 </script>
+
 
 <style>
     .checkout-page {

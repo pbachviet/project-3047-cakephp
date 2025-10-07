@@ -22,6 +22,9 @@ use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 use Cake\View\Exception\MissingTemplateException;
 
+use Stripe\Stripe;
+use Stripe\PaymentIntent;
+
 /**
  * Static content controller
  *
@@ -142,24 +145,28 @@ class ProductsController extends AppController
     }
 
 
-    public function addToCart($id = null)
+    public function addToCart($productId)
     {
-        $product = $this->Products->get($id);
-        $cart = $this->getRequest()->getSession()->read('Cart') ?: [];
+        $this->request->allowMethod(['post']);
 
-        if (isset($cart[$id])) {
-            $cart[$id]['quantity'] += 1;
+        $product = $this->Products->get($productId);
+        $quantity = (int)$this->request->getData('quantity') ?: 1;
+
+        $cart = $this->request->getSession()->read('Cart') ?? [];
+
+        if (isset($cart[$productId])) {
+            $cart[$productId]['quantity'] += $quantity;
         } else {
-            $cart[$id] = [
+            $cart[$productId] = [
                 'product_name' => $product->product_name,
                 'price' => $product->price,
-                'quantity' => 1,
-                'image_url' => $product->image_url
+                'quantity' => $quantity
             ];
         }
 
-        $this->getRequest()->getSession()->write('Cart', $cart);
-        $this->Flash->success($product->product_name . ' added to cart.');
+        $this->request->getSession()->write('Cart', $cart);
+
+        $this->Flash->success("Added $quantity x {$product->product_name} to your cart.");
         return $this->redirect($this->referer());
     }
 
@@ -206,6 +213,58 @@ class ProductsController extends AppController
         $this->getRequest()->getSession()->delete('Cart');
         $this->Flash->success('Thank you for your purchase!');
         return $this->redirect(['action' => 'index']);
+    }
+
+    public function processCheckout()
+    {
+        $this->request->allowMethod(['post']);
+        $data = $this->request->getData();
+
+        $cart = $this->request->getSession()->read('Cart') ?? [];
+        $total = array_sum(array_map(fn($item) => $item['price'] * $item['quantity'], $cart));
+
+        switch ($data['payment_method']) {
+
+            case 'credit_card':
+                // Stripe credit card payment
+                Stripe::setApiKey('sk_test_51SFapwL4CKKceT3ootIU3ah6PcWS1bUjppAKzOq4QhvVhXIZdAGKkB2QxokH9b0CrdTVAGNdrO5RwSxmXzOWaOSe00eScJO329'); 
+
+                try {
+                    $paymentIntent = PaymentIntent::create([
+                        'amount' => intval($total * 100), 
+                        'currency' => 'aud',
+                        'payment_method' => $data['stripePaymentMethodId'],
+                        'confirmation_method' => 'manual',
+                        'confirm' => true,
+                    ]);
+
+                    if ($paymentIntent->status === 'succeeded') {
+                        $this->Flash->success('Payment successful! Your order has been placed.');
+                        $this->request->getSession()->delete('Cart');
+                        return $this->redirect(['controller' => 'Products', 'action' => 'index']);
+                    } else {
+                        $this->Flash->error('Payment failed. Please try again.');
+                    }
+                } catch (\Exception $e) {
+                    $this->Flash->error('Stripe error: ' . $e->getMessage());
+                }
+                break;
+
+            case 'paypal':
+                $this->Flash->success('Payment completed with PayPal. Your order has been placed.');
+                $this->request->getSession()->delete('Cart');
+                return $this->redirect(['controller' => 'Products', 'action' => 'index']);
+                break;
+
+            case 'bank_transfer':
+                $this->Flash->success('Thank you! Please complete the bank transfer using the instructions provided. Your order will be confirmed once we receive the payment.');
+                $this->request->getSession()->delete('Cart');
+                return $this->redirect(['controller' => 'Products', 'action' => 'index']);
+                break;
+
+            default:
+                $this->Flash->error('Invalid payment method selected.');
+        }
     }
 
 }

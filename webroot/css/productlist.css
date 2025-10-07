@@ -14,6 +14,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    font-size: 1.7rem;
 }
 
 .product-card:hover {
@@ -34,23 +35,67 @@
 }
 
 .product-info h4 {
-    margin: 5px 0;
-    font-size: 1.2rem;
-    color: #333;
+    font-size: 1.7rem;
+    font-weight: 600;
+    margin: 8px 0;
+    color: #222;
 }
 
 .product-info p {
-    margin: 3px 0;
+    font-size: 1.7rem;
+    margin: 6px 0;
     color: #555;
-    font-size: 0.9rem;
+}
+
+.product-info p strong {
+    font-size: 1.7rem;
+    color: #000;
 }
 
 .product-actions {
-    margin-top: 10px;
     display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: center;
+    flex-direction: column; 
+    align-items: center;   
+    gap: 8px;               
+    margin-top: 12px;
+}
+
+.quantity-input {
+    width: 50px;          
+    height: 35px;
+    padding: 4px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1.3rem;    
+    text-align: center;
+    display: block;
+    transition: all 0.2s ease;
+}
+
+.quantity-input:focus {
+    outline: none;
+    border-color: #ff9800;
+    box-shadow: 0 0 4px rgba(255, 152, 0, 0.4);
+}
+
+.btn-add-to-cart {
+    display: block;
+    margin: 0 auto;
+    padding: 8px 20px;      
+    font-size: 1.3rem;
+    font-weight: bold;
+    line-height: 1.5;
+    text-align: center;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #ff9800;
+    color: white;
+    transition: all 0.2s ease;
+}
+
+.btn-add-to-cart:hover {
+    background-color: #e68a00;
 }
 
 .product-actions .btn {
@@ -86,6 +131,7 @@
     font-weight: bold;
     transition: background 0.2s ease;
 }
+
 .products-index-content .btn-new-product:hover {
     background: #de8806;
 }
@@ -94,47 +140,4 @@ body {
     font-size: 16px;  
     line-height: 1.6;
     color: #333;
-}
-
-.product-card {
-    font-size: 1.7rem;  
-}
-
-.product-info h4 {
-    font-size: 1.7rem;  
-    font-weight: 600;
-    margin: 8px 0;
-    color: #222;
-}
-
-.product-info p {
-    font-size: 1.7rem;  
-    margin: 6px 0;
-    color: #555;
-}
-
-.product-info p strong {
-    font-size: 1.7rem;  
-    color: #000;
-}
-
-.product-actions .btn {
-    font-size: 1.7rem;  
-    padding: 8px 14px;
-}
-
-.product-actions .btn-add-to-cart {
-    background: #ff9800;
-    border: none;
-    float: right;
-    text-decoration: none;
-    padding: 6px 12px;
-    border-radius: 6px;
-    color: white;
-    font-weight: bold;
-    transition: background 0.2s ease;
-}
-
-.product-actions .btn-add-to-cart:hover {
-    background-color: #ff9800;
 }

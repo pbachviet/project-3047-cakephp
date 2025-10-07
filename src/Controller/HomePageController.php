@@ -8,7 +8,7 @@ class HomepageController extends AppController
 {
     public function index()
     {
-        $this->viewBuilder()->setLayout('ajax');
+        $this->viewBuilder()->setLayout('default');
         $this->set('title', 'home');
 
         $products = TableRegistry::getTableLocator()->get('Products');

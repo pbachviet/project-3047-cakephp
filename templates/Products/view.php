@@ -6,129 +6,146 @@
 ?>
 
 <div class="product-view-container">
-    <h2><?= h($product->product_name) ?></h2>
-
-    <div class="product-detail">
-        <div class="product-detail-image">
+    <div class="product-card">
+        <div class="product-image">
             <?= $this->Html->image($product->image_url, [
-                'alt' => $product->product_name,
-                'width' => '300',
-                'height' => '300'
+                'alt' => $product->product_name
             ]) ?>
         </div>
-
-        <div class="product-detail-info">
-            <p><strong>Price:</strong> $<?= $this->Number->format($product->price) ?></p>
-            <p><strong>Category:</strong>
+        <div class="product-info">
+            <h2><?= h($product->product_name) ?></h2>
+            <p class="price">$<?= $this->Number->format($product->price) ?></p>
+            <p class="category"><strong>Category:</strong>
                 <?= $product->hasValue('category') ? h($product->category->category_name) : '—' ?>
             </p>
-            <p><strong>Description:</strong> <?= h($product->description ?? 'No description available.') ?></p>
-            <p><strong>Created At:</strong> <?= h($product->created_at) ?></p>
+            <p class="description"><?= h($product->description ?? 'No description available.') ?></p>
+            <div class="product-actions">
+                <?= $this->Html->link('Add To Cart',
+                    ['action' => 'addToCart', $product->product_id],
+                    ['class' => 'btn-add-to-cart']) ?>
+                <?= $this->Html->link('Back to Products',
+                    ['action' => 'index'],
+                    ['class' => 'btn-back']) ?>
+            </div>
         </div>
-    </div>
-
-    <div class="product-detail-actions">
-        <?= $this->Html->link('Add To Cart',
-            ['action' => 'addToCart', $product->product_id],
-            ['class' => 'btn-add-to-cart']) ?>
-        <?= $this->Html->link('Back to Products',
-            ['action' => 'index'],
-            ['class' => 'btn-back']) ?>
     </div>
 </div>
 
 <style>
     .product-view-container {
-        max-width: 900px;
-        margin: 30px auto;
-        padding: 25px 30px;
-        background-color: #fff;
-        border-radius: 10px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        font-family: 'Arial', sans-serif;
-        font-size: 16px;
-        line-height: 1.6;
-        color: #333;
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 0 20px;
+        font-family: 'Poppins', sans-serif;
     }
 
-    .product-view-container h2 {
-        text-align: center;
-        margin-bottom: 30px;
-        font-size: 2.2rem;
-        font-weight: 700;
-        color: #222;
-    }
-
-    .product-detail {
+    .product-card {
         display: flex;
-        gap: 30px;
+        flex-wrap: wrap;
+        background: linear-gradient(135deg, #fff, #fefefe);
+        border-radius: 15px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .product-image {
+        flex: 1 1 350px;
+        min-width: 300px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .product-info {
+        flex: 1 1 500px;
+        padding: 40px 30px; 
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 15px;
+        text-align: left;
+    }
+
+    .product-info h2,
+    .product-info .price,
+    .product-info .category,
+    .product-info .description {
+        margin: 0;      
+        padding: 0;    
+    }
+
+    .product-info .category {
+        font-size: 1.1rem;
+        color: #666;
+        display: flex;
+        gap: 5px;       
+        align-items: center;
+    }
+
+    .product-info .category strong {
+        margin: 0;
+        padding: 0;
+        font-weight: 600; 
+    }
+
+    .product-info .description {
+        font-size: 1rem;
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+
+    .product-actions {
+        display: flex;
+        gap: 20px;
         flex-wrap: wrap;
     }
 
-    .product-detail-image {
-        flex: 1 1 300px;
-        text-align: center;
-    }
-
-    .product-detail-image img {
-        border-radius: 10px;
-        max-width: 100%;
-        height: auto;
-        object-fit: cover;
-    }
-
-    .product-detail-info {
-        flex: 2 1 400px;
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    .product-detail-info p {
-        margin: 0;
-        font-size: 1rem;
-        color: #555;
-    }
-
-    .product-detail-info strong {
-        color: #222;
-        font-weight: 600;
-    }
-
-    .product-detail-actions {
-        margin-top: 30px;
-        display: flex;
-        gap: 15px;
-        justify-content: center;
-    }
-
-    .product-detail-actions .btn-add-to-cart,
-    .product-detail-actions .btn-back {
+    .product-actions .btn-add-to-cart,
+    .product-actions .btn-back {
         padding: 12px 28px;
         border: none;
-        border-radius: 5px;
+        border-radius: 50px;
         text-decoration: none;
         color: #fff;
         cursor: pointer;
         font-size: 1rem;
-        transition: background-color 0.3s ease;
+        font-weight: 600;
+        transition: all 0.3s ease;
     }
 
-    .product-detail-actions .btn-add-to-cart {
-        background-color: #e38b18;
+    .btn-add-to-cart {
+        background: linear-gradient(135deg, #e38b18, #f5c236);
     }
 
-    .product-detail-actions .btn-add-to-cart:hover {
-        background-color: #218838;
+    .btn-add-to-cart:hover {
+        background: linear-gradient(135deg, #f5c236, #e38b18);
+        transform: translateY(-2px);
     }
 
-    .product-detail-actions .btn-back {
-        background-color: #007bff;
+    .btn-back {
+        background: #007bff;
     }
 
-    .product-detail-actions .btn-back:hover {
-        background-color: #0069d9;
+    .btn-back:hover {
+        background: #0056b3;
+        transform: translateY(-2px);
     }
 
-/*11*/
+    /* Responsive */
+    @media (max-width: 768px) {
+        .product-card {
+            flex-direction: column;
+        }
+        .product-info {
+            padding: 30px 20px;
+        }
+    }
 </style>
