@@ -25,9 +25,7 @@
         <div class="cs-ul-wrapper">
             <ul id="cs-expanded" class="cs-ul" aria-expanded="false">
                 <li class="cs-li">
-                    <a href="" class="cs-li-link">
-                        FIND OUT MORE
-                    </a>
+                    <?= $this->Html->link('FIND OUT MORE', ['controller' => 'FindOutMore', 'action' => 'index'], ['class' => 'cs-li-link']) ?>
                 </li>
                 <li class="cs-li">
                     <?= $this->Html->link('PRODUCTS', ['controller' => 'Products', 'action' => 'index'], ['class' => 'cs-li-link']) ?>
@@ -150,15 +148,6 @@
 </section>
 
 <hr class="hr">
-
-<!-- <section class="shop-by-category">
-    <span class="category">SHOP BY CATEGORY</span>
-
-    <div class="">
-
-    </div>
-
-</section> -->
 
 <footer class="footer">
     <div class="footer-container">

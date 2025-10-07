@@ -461,10 +461,9 @@ return [
         'secret_key' => env('RECAPTCHA_SECRET_KEY', '6Ld7a8krAAAAAENk1Kym1ntgFQoLAFo9jLaAHvWZ'),
     ],
 
-    'ApplePay' => [
-        'merchantIdentifier' => 'merchant.com.saltybold.shop',
-        'displayName' => 'Salty & Bold',
-        'domainName' => 'https://dev.u25s2201.iedev.org/',
-        'certPassword' => null,
-    ],  
+    'PayPal' => [
+        'clientId' => 'AeRij1FnzYG0462GN8e4jsSkvBfrzhsnagSwRBdZ3Jfsbf-ptA1tJd8bTLD8cPmhv_e48XpCstvFDlk-',
+        'secret' => 'EEp-GJXVIIyuz75CI-86C0BQhhUhjYmsZsXHlandfNmbh_nSOIOwEPS1idNWhN3f-MfIjjtQr8Poo5Th',
+        'apiBase' => 'https://api-m.sandbox.paypal.com', // change to api-m.paypal.com for production
+    ],
 ];

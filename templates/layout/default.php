@@ -31,7 +31,7 @@
 
                 <div class="cs-ul-wrapper">
                     <ul id="cs-expanded" class="cs-ul" aria-expanded="false">
-                        <li class="cs-li"><?= $this->Html->link('FIND OUT MORE', ['controller' => 'Homepage', 'action' => 'index', 'prefix' => false], ['class' => 'cs-li-link']) ?></li>
+                        <li class="cs-li"><?= $this->Html->link('FIND OUT MORE', ['controller' => 'FindOutMore', 'action' => 'index', 'prefix' => false], ['class' => 'cs-li-link']) ?></li>
                         <!-- <li class="cs-li dropdown"> -->
                             <!-- <a href="#" class="cs-li-link dropdown-toggle" data-bs-toggle="dropdown">PRODUCTS</a>
                             <ul class="dropdown-menu cs-dropdown">
