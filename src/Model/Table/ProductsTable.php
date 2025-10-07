@@ -81,16 +81,12 @@ class ProductsTable extends Table
             ->notEmptyString('price');
 
         $validator
-            // 允许空上传（非必填）
             ->allowEmptyFile('product_picture')
-
-            // 上传文件类型
             ->add('product_picture', 'mimeType', [
                 'rule' => ['mimeType', ['image/jpeg', 'image/png', 'image/gif', 'image/webp']],
                 'message' => 'please upload valid image (jpeg, png, gif, webp)',
             ])
 
-            // 上传文件大小  <= 2 MB
             ->add('product_picture', 'fileSize', [
                 'rule' => ['fileSize', '<=', '2MB'],
                 'message' => 'please upload file size <=2 MB',
