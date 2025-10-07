@@ -268,14 +268,17 @@
     <div class="site-wrapper">
         <header class="elegant-header">
             <div class="header-container">
-                <a class="logo-section" href="../homepage/">
-                    <?= $this->Html->image('saltynsnacklogo.png', [
-                        'alt' => 'SnackShop Logo',
-                        'width' => '55',
-                        'height' => '55',
-                        'class' => 'logo-img'
-                    ]) ?>
-                    <span class="brand-name">SNACK & BOLD</span>
+                <a class="logo-section">
+                    <?= $this->Html->link(
+                        $this->Html->image('saltynsnacklogo.png', [
+                            'alt' => 'SnackShop Logo',
+                            'width' => '55',
+                            'height' => '55',
+                            'class' => 'logo-img'
+                        ]) . ' <span class="brand-name">SNACK & BOLD</span>',
+                        ['controller' => 'Homepage', 'action' => 'index'],
+                        ['escape' => false, 'class' => 'logo-section']
+                    ) ?>
                 </a>
 
                 <nav class="main-nav">

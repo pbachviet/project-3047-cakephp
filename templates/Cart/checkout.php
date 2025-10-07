@@ -118,83 +118,110 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.querySelector('.checkout-form-content');
-    const paymentSelect = document.getElementById('payment_method');
-    const stripeContainer = document.getElementById('stripe-card-element');
-    const paypalContainer = document.getElementById('paypal-container');
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('.checkout-form-content');
+        const paymentSelect = document.getElementById('payment_method');
+        const stripeContainer = document.getElementById('stripe-card-element');
+        const paypalContainer = document.getElementById('paypal-container');
+        const bankInfo = document.getElementById('bank-transfer-info');
+        const stripeErrors = document.getElementById('stripe-errors');
 
-    // Initialize Stripe
-    const stripe = Stripe('pk_test_51SFapwL4CKKceT3ox4Y0MAn2cm3y76XGC9StqHbkjnoOoNaAl9twrs8zZrCeEKK9lkAdPsKNVvoSa3G7JxiclNq800qAGMHu87');
-    const elements = stripe.elements();
-    const card = elements.create('card');
-    card.mount('#stripe-card-element');
+        // Initialize Stripe
+        const stripe = Stripe('pk_test_51SFapwL4CKKceT3ox4Y0MAn2cm3y76XGC9StqHbkjnoOoNaAl9twrs8zZrCeEKK9lkAdPsKNVvoSa3G7JxiclNq800qAGMHu87');
+        const elements = stripe.elements();
+        const card = elements.create('card');
+        card.mount('#stripe-card-element');
 
-    // Show/hide payment sections
-    paymentSelect.addEventListener('change', () => {
-        const val = paymentSelect.value;
-        stripeContainer.style.display = val === 'credit_card' ? 'block' : 'none';
-        paypalContainer.style.display = val === 'paypal' ? 'block' : 'none';
-        document.getElementById('bank-transfer-info').style.display = val === 'bank_transfer' ? 'block' : 'none';
-    });
+        // Show/hide payment sections
+        paymentSelect.addEventListener('change', () => {
+            const val = paymentSelect.value;
+            stripeContainer.style.display = val === 'credit_card' ? 'block' : 'none';
+            paypalContainer.style.display = val === 'paypal' ? 'block' : 'none';
+            bankInfo.style.display = val === 'bank_transfer' ? 'block' : 'none';
+            stripeErrors.textContent = '';
+        });
 
-    // Form validation
-    form.addEventListener('submit', async function(e) {
-        const requiredFields = form.querySelectorAll('[required]');
-        for (const field of requiredFields) {
-            if (!field.value.trim()) {
-                alert('Please fill in all required fields.');
-                e.preventDefault();
+        // Helper function: submit form to processCheckout
+        function submitCheckout(additionalData = {}) {
+            for (const key in additionalData) {
+                let input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = key;
+                input.value = additionalData[key];
+                form.appendChild(input);
+            }
+            form.submit();
+        }
+
+        // Form submission
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Validate required fields
+            const requiredFields = form.querySelectorAll('[required]');
+            for (const field of requiredFields) {
+                if (!field.value.trim()) {
+                    alert('Please fill in all required fields.');
+                    return false;
+                }
+            }
+
+            const method = paymentSelect.value;
+            if (!method) {
+                alert('Please select a payment method.');
                 return false;
             }
-        }
 
-        if (paymentSelect.value === 'credit_card') {
-            e.preventDefault();
-            const { paymentMethod, error } = await stripe.createPaymentMethod({
-                type: 'card',
-                card: card,
-                billing_details: {
-                    name: form.full_name.value,
-                    email: form.email.value
+            if (method === 'credit_card') {
+                // Stripe payment
+                const { paymentMethod, error } = await stripe.createPaymentMethod({
+                    type: 'card',
+                    card: card,
+                    billing_details: {
+                        name: form.full_name.value,
+                        email: form.email.value
+                    }
+                });
+
+                if (error) {
+                    stripeErrors.textContent = error.message;
+                    return false;
                 }
-            });
 
-            if (error) {
-                document.getElementById('stripe-errors').textContent = error.message;
-            } else {
-                const hiddenInput = document.createElement('input');
-                hiddenInput.setAttribute('type', 'hidden');
-                hiddenInput.setAttribute('name', 'stripePaymentMethodId');
-                hiddenInput.setAttribute('value', paymentMethod.id);
-                form.appendChild(hiddenInput);
-                form.submit();
+                // Submit form with Stripe payment method ID
+                submitCheckout({ stripePaymentMethodId: paymentMethod.id, payment_method: 'credit_card' });
+
+            } else if (method === 'paypal') {
+                // PayPal buttons already handle redirect, we just need server call
+                // Trigger PayPal flow (rendered below)
+            } else if (method === 'bank_transfer') {
+                // Submit form for bank transfer
+                submitCheckout({ payment_method: 'bank_transfer' });
             }
-        }
+        });
+
+        // Initialize PayPal Buttons
+        paypal.Buttons({
+            style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal' },
+            createOrder: function(data, actions) {
+                return actions.order.create({
+                    purchase_units: [{ amount: { value: '<?= number_format($total,2) ?>' } }]
+                });
+            },
+            onApprove: function(data, actions) {
+                return actions.order.capture().then(function(details) {
+                    alert('Payment completed by ' + details.payer.name.given_name);
+                    // Submit to server after PayPal payment success
+                    submitCheckout({ paypalOrderId: data.orderID, payment_method: 'paypal' });
+                });
+            },
+            onError: function(err) {
+                console.error('PayPal error:', err);
+                alert('Something went wrong with PayPal payment.');
+            }
+        }).render('#paypal-button-container');
     });
-
-    // PayPal Buttons
-    paypal.Buttons({
-        style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal' },
-        createOrder: function(data, actions) {
-            return actions.order.create({
-                purchase_units: [{ amount: { value: '<?= number_format($total,2) ?>' } }]
-            });
-        },
-        onApprove: function(data, actions) {
-            return actions.order.capture().then(function(details) {
-                alert('Payment completed by ' + details.payer.name.given_name);
-                form.submit();
-            });
-        },
-        onError: function(err) {
-            console.error('PayPal error:', err);
-            alert('Something went wrong with PayPal payment.');
-        }
-    }).render('#paypal-button-container');
-});
 </script>
-
 
 <style>
     .checkout-page {

@@ -158,4 +158,13 @@ class CartController extends AppController
             '_serialize' => ['merchantSession']
         ]);
     }
+
+    public function thankyou()
+    {
+        $orderId = $this->request->getQuery('orderId') ?? null;
+        $total = $this->request->getQuery('total') ?? null;
+
+        $this->set(compact('orderId', 'total'));
+    }
+
 }
