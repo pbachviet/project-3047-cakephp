@@ -80,11 +80,44 @@ return function (RouteBuilder $routes): void {
         ]);
 
         $builder->prefix('Admin', function (\Cake\Routing\RouteBuilder $routes): void {
-            $routes->connect('/login', ['controller' => 'Admin', 'action' => 'login']);
+
+            // Auth
+            $routes->connect('/login',  ['controller' => 'Admin', 'action' => 'login']);
+            $routes->connect('/logout', ['controller' => 'Admin', 'action' => 'logout']);
+
+            // Dashboard
             $routes->connect('/', ['controller' => 'Admin', 'action' => 'index']);
+
+            // Password flows
             $routes->connect('/forgot-password', ['controller' => 'Admin', 'action' => 'forgotPassword']);
-            $routes->connect('/reset-password/{token}', ['controller' => 'Admin', 'action' => 'resetPassword'], ['pass' => ['token']]);
+            $routes->connect(
+                '/reset-password/{token}',
+                ['controller' => 'Admin', 'action' => 'resetPassword'],
+                ['pass' => ['token']]
+            );
+
+            // Registration
             $routes->connect('/register', ['controller' => 'Admin', 'action' => 'register']);
+
+            // User management
+            $routes->connect('/users',           ['controller' => 'AdminUsers', 'action' => 'index']);
+            $routes->connect('/users/add',       ['controller' => 'AdminUsers', 'action' => 'add']);
+            $routes->connect(
+                '/users/edit/{id}',
+                ['controller' => 'AdminUsers', 'action' => 'edit'],
+                ['pass' => ['id'], 'id' => '\d+']
+            );
+            $routes->connect(
+                '/users/password/{id}',
+                ['controller' => 'AdminUsers', 'action' => 'password'],
+                ['pass' => ['id'], 'id' => '\d+']
+            );
+            $routes->connect(
+                '/users/delete/{id}',
+                ['controller' => 'AdminUsers', 'action' => 'delete'],
+                ['pass' => ['id'], 'id' => '\d+']
+            );
+
             $routes->fallbacks();
         });
 

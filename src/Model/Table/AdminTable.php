@@ -5,6 +5,7 @@ namespace App\Model\Table;
 
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
+use Cake\ORM\RulesChecker;
 
 class AdminTable extends Table
 {
@@ -19,19 +20,18 @@ class AdminTable extends Table
         $this->addBehavior('Timestamp');
     }
 
-    public function validationDefault(Validator $validator): Validator
+    public function validationDefault(Validator $v): Validator
     {
-        $validator
-            ->email('email', false, 'Please enter a valid email.')
-            ->requirePresence('email', 'create')
-            ->notEmptyString('email');
+        $v->email('email')->requirePresence('email', 'create')->notEmptyString('email');
+        $v->scalar('first_name')->maxLength('first_name', 80);
+        $v->scalar('last_name')->maxLength('last_name', 80);
+        $v->minLength('password', 8, 'Min 8 characters.')->allowEmptyString('password', null, 'update');
+        return $v;
+    }
 
-        $validator
-            ->scalar('password')
-            ->maxLength('password', 255)
-            ->requirePresence('password', 'create')
-            ->notEmptyString('password');
-
-        return $validator;
+    public function buildRules(RulesChecker $rules): RulesChecker
+    {
+        $rules->add($rules->isUnique(['email'], 'Email already exists.'));
+        return $rules;
     }
 }

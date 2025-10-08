@@ -181,15 +181,18 @@ $inquiriesCount = isset($inquiriesCount) ? (int)$inquiriesCount : null;
         </div>
       </div>
 
-      <!-- Logout -->
+      <!-- Users -->
       <div class="col-4">
         <div class="card">
-          <div class="icon"><i class="fa-solid fa-right-from-bracket"></i></div>
-          <h3>Sign Out</h3>
-          <p>End your session securely when you’re finished.</p>
+          <?php if (isset($usersCount) && $usersCount !== null): ?>
+            <span class="stat"><?= $this->Number->format($usersCount) ?></span>
+          <?php endif; ?>
+          <div class="icon"><i class="fa-solid fa-user-shield"></i></div>
+          <h3>Manage Users</h3>
+          <p>Create, edit, and manage admin accounts.</p>
           <?= $this->Html->link(
-            'Logout',
-            ['prefix' => 'Admin', 'controller' => 'Admin', 'action' => 'logout'],
+            'Open Users <i class="fa-solid fa-arrow-right-long"></i>',
+            ['prefix' => 'Admin', 'controller' => 'AdminUsers', 'action' => 'index'],
             ['class' => 'btn', 'escapeTitle' => false]
           ) ?>
         </div>
@@ -222,6 +225,21 @@ $inquiriesCount = isset($inquiriesCount) ? (int)$inquiriesCount : null;
           ) ?>
         </div>
       </div>
+
+      <!-- Logout -->
+      <div class="col-4">
+        <div class="card">
+          <div class="icon"><i class="fa-solid fa-right-from-bracket"></i></div>
+          <h3>Sign Out</h3>
+          <p>End your session securely when you’re finished.</p>
+          <?= $this->Html->link(
+            'Logout',
+            ['prefix' => 'Admin', 'controller' => 'Admin', 'action' => 'logout'],
+            ['class' => 'btn', 'escapeTitle' => false]
+          ) ?>
+        </div>
+      </div>
+
     </div>
   </div>
 </body>

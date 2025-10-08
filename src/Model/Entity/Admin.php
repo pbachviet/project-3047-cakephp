@@ -10,9 +10,15 @@ class Admin extends Entity
 {
     // Fields you allow to be mass-assigned (via newEntity/patchEntity)
     protected array $_accessible = [
-        'email'    => true,
-        'password' => true,
-        // 'created' => true, 'modified' => true, // if you patch them
+        'first_name' => true,
+        'last_name'  => true,
+        'email'      => true,
+        'password'   => true,
+        'role'       => true,
+        'is_active'  => true,
+        'created'    => true,
+        'modified'   => true,
+        'last_login' => true,
     ];
 
     // Hide password when the entity is JSON-encoded
