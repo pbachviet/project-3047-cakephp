@@ -1,13 +1,8 @@
 <h1>Manage Content Blocks</h1>
 
 <?php
-// Get the selected parent from the query string
 $selectedParent = $this->request->getQuery('parent') ?? null;
-
-// Ensure $blocks is an array
 $blocksArray = is_array($blocks) ? $blocks : $blocks->toArray();
-
-// Get unique, non-empty parents for dropdown
 $parents = array_unique(array_filter(array_map(fn($b) => trim($b->parent), $blocksArray)));
 ?>
 
