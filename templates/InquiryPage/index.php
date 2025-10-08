@@ -170,15 +170,6 @@ echo $this->Flash->render();
         </div>
       </div>
 
-      <div class="info-item">
-        <div class="icon">🚚</div>
-        <div class="text">
-          <b>Delivery</b>
-          Free same-day delivery within 10km<br>
-          <span class="badge">Express available</span>
-        </div>
-      </div>
-
       <div class="divider"></div>
 
       <div class="info-item">
@@ -188,6 +179,14 @@ echo $this->Flash->render();
           12 345 678 910
         </div>
       </div>
+
+      <div class="contact-map">
+        <iframe
+          src="https://www.google.com/maps/embed/v1/place?q=Monash+University+Clayton+Campus&key=AIzaSyBle8eQN8Re8p-0K-fO-pJElzR2SPdLN88"
+          width="100%" height="400" frameborder="0" style="border:0;" allowfullscreen>
+        </iframe>
+      </div>
+
     </div>
   </div>
 </div>
