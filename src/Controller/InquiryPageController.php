@@ -5,6 +5,7 @@ use App\Controller\AppController;
 use Cake\Core\Configure;
 use Cake\Http\Client;
 use Cake\ORM\TableRegistry;
+use Cake\Mailer\Mailer;
 
 class InquiryPageController extends AppController
 {
@@ -53,7 +54,20 @@ class InquiryPageController extends AppController
             $inquiry = $this->Inquiries->patchEntity($inquiry, $this->request->getData());
 
             if ($this->Inquiries->save($inquiry)) {
-                $this->Flash->success(__('The inquiry has been saved.'));
+
+                $userMailer = new \Cake\Mailer\Mailer('default');
+                $userMailer->setFrom([env('EMAIL_FROM') => 'Snack & Bold'])
+                        ->setTo($inquiry->email)
+                        ->setSubject('Thank you for contacting us!')
+                        ->setEmailFormat('html')
+                        ->setViewVars([
+                            'name' => $inquiry->user_name
+                        ]);
+
+                $userMailer->viewBuilder()->setTemplate('inquiry_confirmation');
+                $userMailer->deliver();
+
+                $this->Flash->success(__('Your inquiry has been saved. A confirmation email has been sent.'));
                 return $this->redirect(['action' => 'index']);
             } else {
                 $this->Flash->error(__('The inquiry could not be saved. Please, try again.'));
