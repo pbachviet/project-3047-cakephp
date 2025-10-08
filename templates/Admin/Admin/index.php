@@ -209,6 +209,19 @@ $inquiriesCount = isset($inquiriesCount) ? (int)$inquiriesCount : null;
         </div>
       </div>
 
+      <!-- Orders -->
+      <div class="col-4">
+        <div class="card">
+          <div class="icon"><i class="fa-solid fa-bag-shopping"></i></div>
+          <h3>Manage Orders</h3>
+          <p>Track and process customer orders efficiently.</p>
+          <?= $this->Html->link(
+            'View Orders <i class="fa-solid fa-arrow-right-long"></i>',
+            ['prefix' => 'Admin', 'controller' => 'Orders', 'action' => 'index'],
+            ['class' => 'btn', 'escapeTitle' => false]
+          ) ?>
+        </div>
+      </div>
     </div>
   </div>
 </body>

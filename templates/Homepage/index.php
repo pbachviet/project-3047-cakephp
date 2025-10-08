@@ -432,16 +432,16 @@
                                 <i class="fas fa-star-half-alt"></i>
                             </div>
                             <p class="price">$<?= number_format($product->price, 2) ?></p>
-                                <div class="product-actions">
-                                    <a href="../products/">
-                                    <?= $this->Form->create(null, [
-                                        'url' => ['controller' => 'Products', 'action' => 'addToCart', $product->product_id],
-                                        'type' => 'post'
+                            <div class="product-actions">
+                                <?= $this->Form->create(null, [
+                                    'url' => ['controller' => 'Cart', 'action' => 'add', $product->product_id],
+                                    'type' => 'post',
+                                ]) ?>
+                                    <?= $this->Form->button('Add To Cart', [
+                                        'class' => 'add-cart-btn',
                                     ]) ?>
-                                        <?= $this->Form->button('Add To Cart', ['class' => 'add-cart-btn']) ?>
-                                    <?= $this->Form->end() ?>
-                                    </a>
-                                </div>
+                                <?= $this->Form->end() ?>
+                            </div>
                         </div>
                     </div>
                 <?php endforeach; ?>

@@ -87,23 +87,56 @@ class CartController extends AppController
     public function processCheckout()
     {
         $this->request->allowMethod(['post']);
-        $data = $this->request->getData();
         $cart = $this->request->getSession()->read('Cart') ?? [];
+
+        if (empty($cart)) {
+            $this->Flash->error('Your cart is empty.');
+            return $this->redirect(['action' => 'index']);
+        }
+
+        // Load Orders table
+        $ordersTable = $this->fetchTable('Orders');
+        $orderItemsTable = $this->fetchTable('OrderItems');
 
         $total = 0;
         foreach ($cart as $item) {
             $total += $item['price'] * $item['quantity'];
         }
 
-        // Normally you’d verify payment server-side (PayPal webhook / Apple Pay token)
-        // For now, assume success:
-        $orderId = 'ORD' . time();
+        // Create new order entity
+        $order = $ordersTable->newEmptyEntity();
+        $order->order_number = 'ORD' . time();
+        $order->full_name = $this->request->getData('full_name');
+        $order->email = $this->request->getData('email');
+        $order->address = $this->request->getData('address');
+        $order->city = $this->request->getData('city');
+        $order->postcode = $this->request->getData('postcode');
+        $order->payment_method = $this->request->getData('payment_method');
+        $order->total = $total;
 
-        // Clear cart
-        $this->request->getSession()->delete('Cart');
+        if ($ordersTable->save($order)) {
+            // Save each item
+            foreach ($cart as $productId => $item) {
+                $orderItem = $orderItemsTable->newEmptyEntity();
+                $orderItem->order_id = $order->id;
+                $orderItem->product_name = $item['product_name'];
+                $orderItem->price = $item['price'];
+                $orderItem->quantity = $item['quantity'];
+                $orderItemsTable->save($orderItem);
+            }
 
-        $this->set(compact('orderId', 'total'));
-        $this->render('thankyou');
+            // Clear cart
+            $this->request->getSession()->delete('Cart');
+
+            $this->set([
+                'orderId' => $order->order_number,
+                'total' => $total
+            ]);
+            $this->render('thankyou');
+        } else {
+            $this->Flash->error('Unable to save your order. Please try again.');
+            return $this->redirect(['action' => 'checkout']);
+        }
     }
 
     public function validateMerchant()
