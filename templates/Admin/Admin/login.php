@@ -60,16 +60,10 @@ $this->assign('title', $title ?? 'Admin Login');
       <?= $this->Form->end() ?>
 
       <div class="login-footer">
-        <!-- If you don’t have these actions yet, keep only the Home link -->
-        <!--
         <p>
           <a href="<?= $this->Url->build(['prefix' => 'Admin','controller' => 'Admin', 'action' => 'forgotPassword']) ?>" class="password-link">Forgot password?</a>
-          <span class="separator">|</span>
-          <a href="<?= $this->Url->build(['prefix' => 'Admin','controller' => 'Admin', 'action' => 'recreatePassword']) ?>" class="password-link">Recreate password</a>
         </p>
-        -->
-        <!-- Admin-only system: hide register link unless you actually support it -->
-        <!-- <p>Don't have an account? <a href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'register']) ?>">Create one</a></p> -->
+         <p>Don't have an account? <a href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'register']) ?>">Create one</a></p> 
         <p><a href="<?= $this->Url->build(['controller' => 'Homepage', 'action' => 'index', 'prefix' => false]) ?>">← Back to Homepage</a></p>
       </div>
 

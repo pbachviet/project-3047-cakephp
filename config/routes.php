@@ -82,6 +82,9 @@ return function (RouteBuilder $routes): void {
         $builder->prefix('Admin', function (\Cake\Routing\RouteBuilder $routes): void {
             $routes->connect('/login', ['controller' => 'Admin', 'action' => 'login']);
             $routes->connect('/', ['controller' => 'Admin', 'action' => 'index']);
+            $routes->connect('/forgot-password', ['controller' => 'Admin', 'action' => 'forgotPassword']);
+            $routes->connect('/reset-password/{token}', ['controller' => 'Admin', 'action' => 'resetPassword'], ['pass' => ['token']]);
+            $routes->connect('/register', ['controller' => 'Admin', 'action' => 'register']);
             $routes->fallbacks();
         });
 
