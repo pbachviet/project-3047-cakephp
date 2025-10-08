@@ -23,13 +23,22 @@ class AppController extends BaseController
 
         // Allow the admin login/logout actions without being logged in
         // (adjust if your login is elsewhere)
-        $this->Authentication->addUnauthenticatedActions(['login', 'logout']);
+        $this->Authentication->addUnauthenticatedActions(['login', 'logout', 'forgotPassword', 'resetPassword', 'register']);
     }
 
     public function beforeRender(EventInterface $event): void
     {
         parent::beforeRender($event);
-        $this->viewBuilder()->setLayout('admin');   
+
+        $controller = $this->request->getParam('controller');
+        $action = $this->request->getParam('action');
+
+        // Only use 'default' layout for the admin login page
+        if ($controller === 'Admin' && in_array($action, ['login','forgotPassword','resetPassword', 'register'], true)) {
+            $this->viewBuilder()->setLayout('default');
+        } else {
+            $this->viewBuilder()->setLayout('admin');
+        } 
     }
 
 }
