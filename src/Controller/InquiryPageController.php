@@ -6,27 +6,25 @@ use Cake\Core\Configure;
 use Cake\Http\Client;
 use Cake\ORM\TableRegistry;
 use Cake\Mailer\Mailer;
+use Cake\Mailer\Exception\MissingEmailException;
 
 class InquiryPageController extends AppController
 {
-    // Declare the property
     protected $Inquiries;
 
     public function index()
     {
-        $siteKey   = Configure::read('Recaptcha.site_key');
+        // Use a variable name matching the view
+        $recaptchaSiteKey = Configure::read('Recaptcha.site_key');
         $secretKey = Configure::read('Recaptcha.secret_key');
 
         $this->viewBuilder()->setLayout('default');
-
-        // Assign table to the declared property
         $this->Inquiries = TableRegistry::getTableLocator()->get('Inquiries');
         $inquiry = $this->Inquiries->newEmptyEntity();
-        
-        $users = $this->Inquiries->Users->find('list', limit: 200)->all();
-        $this->set(compact('inquiry', 'users'));
 
-        $this->set('recaptchaSiteKey', $siteKey);
+        // CakePHP 5: use named argument instead of array for limit
+        $users = $this->Inquiries->Users->find('list', limit: 200)->all();
+        $this->set(compact('inquiry', 'users', 'recaptchaSiteKey'));
 
         if ($this->request->is('post')) {
             $recaptchaResponse = $this->request->getData('g-recaptcha-response');
@@ -54,23 +52,22 @@ class InquiryPageController extends AppController
             $inquiry = $this->Inquiries->patchEntity($inquiry, $this->request->getData());
 
             if ($this->Inquiries->save($inquiry)) {
+                try {
+                    $mailer = new Mailer('default');
+                    $mailer->viewBuilder()->setTemplate('inquiry_confirmation'); // email template
+                    $mailer->setEmailFormat('html')
+                           ->setFrom(['saltyandbold@u25s2201.iedev.org' => 'Salty & Bold'])
+                           ->setTo($inquiry->email)
+                           ->setSubject('Thank you for contacting us!')
+                           ->setViewVars(['name' => $inquiry->user_name])
+                           ->deliver();
 
-                $userMailer = new \Cake\Mailer\Mailer('default');
-                $userMailer->setFrom([env('EMAIL_FROM') => 'Snack & Bold'])
-                        ->setTo($inquiry->email)
-                        ->setSubject('Thank you for contacting us!')
-                        ->setEmailFormat('html')
-                        ->setViewVars([
-                            'name' => $inquiry->user_name
-                        ]);
+                    $this->Flash->success(__('Your inquiry has been saved. A confirmation email has been sent.'));
+                } catch (MissingEmailException $e) {
+                    $this->Flash->error(__('Email could not be sent. Please try again later.'));
+                }
 
-                $userMailer->viewBuilder()->setTemplate('inquiry_confirmation');
-                $userMailer->deliver();
-
-                $this->Flash->success(__('Your inquiry has been saved. A confirmation email has been sent.'));
                 return $this->redirect(['action' => 'index']);
-            } else {
-                $this->Flash->error(__('The inquiry could not be saved. Please, try again.'));
             }
         }
     }
