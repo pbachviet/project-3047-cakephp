@@ -7,6 +7,7 @@ use Cake\Http\Client;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Event\EventInterface;
 use Cake\Core\Configure;
+use Cake\Mailer\Mailer; 
 
 class CartController extends AppController
 {
@@ -124,6 +125,22 @@ class CartController extends AppController
                 $orderItem->quantity = $item['quantity'];
                 $orderItemsTable->save($orderItem);
             }
+
+            // Send order confirmation email
+            $mailer = new Mailer('default');
+            $mailer->setFrom([env('EMAIL_FROM') => 'Salty & Bold'])
+                ->setTo($order->email)
+                ->setSubject('Your Order Confirmation - ' . $order->order_number)
+                ->setEmailFormat('html')
+                ->setViewVars([
+                    'name' => $order->full_name,
+                    'orderNumber' => $order->order_number,
+                    'total' => $total,
+                    'cart' => $cart
+                ]);
+
+            $mailer->viewBuilder()->setTemplate('order_confirmation');
+            $mailer->deliver();
 
             // Clear cart
             $this->request->getSession()->delete('Cart');
