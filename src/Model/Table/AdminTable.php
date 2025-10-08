@@ -25,6 +25,7 @@ class AdminTable extends Table
         $v->email('email')->requirePresence('email', 'create')->notEmptyString('email');
         $v->scalar('first_name')->maxLength('first_name', 80);
         $v->scalar('last_name')->maxLength('last_name', 80);
+        $v->scalar('role')->inList('role', ['owner','manager']);
         $v->minLength('password', 8, 'Min 8 characters.')->allowEmptyString('password', null, 'update');
         return $v;
     }

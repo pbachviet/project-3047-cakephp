@@ -4,20 +4,25 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Controller\Admin\AppController;
+use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\ForbiddenException;
-use Authentication\PasswordHasher\DefaultPasswordHasher;
 
 class AdminUsersController extends AppController
 {
+    /**
+     * Apply admin layout and restrict access to Owners.
+     */
     public function beforeFilter(EventInterface $event): void
     {
         parent::beforeFilter($event);
-        // Logged-in only; layout is admin
         $this->viewBuilder()->setLayout('admin');
-        $this->requireOwner();
+        $this->requireOwner(); // comment this if you want managers to access as well
     }
 
+    /**
+     * Only allow users with role=owner to manage users.
+     */
     private function requireOwner(): void
     {
         $me = $this->request->getAttribute('identity');
@@ -26,24 +31,45 @@ class AdminUsersController extends AppController
         }
     }
 
+    /**
+     * Helper: role options for selects.
+     */
+    private function rolesList(): array
+    {
+        // Adjust/extend if you add more roles later
+        return ['owner' => 'Owner', 'manager' => 'Manager'];
+    }
+
+    /**
+     * GET /admin/users
+     * List users with pagination.
+     */
     public function index()
     {
         $Admins = $this->fetchTable('Admin');
 
-        $query = $Admins->find()
-            ->select(['id','first_name','last_name','email','created','modified'])
-            ->orderBy(['created' => 'DESC']);
+        $this->paginate = [
+            'limit' => 10,
+            'order' => ['created' => 'DESC'],
+        ];
 
-        $this->paginate = ['limit' => 10, 'order' => ['created' => 'DESC']];
-        $admins = $this->paginate($query);
+        $admins = $this->paginate(
+            $Admins->find()
+                ->select(['id', 'first_name', 'last_name', 'email', 'role', 'created', 'modified'])
+        );
 
         $this->set(compact('admins'));
     }
 
+    /**
+     * GET|POST /admin/users/add
+     * Create a new user (password required).
+     */
     public function add()
     {
         $Admins = $this->fetchTable('Admin');
         $admin  = $Admins->newEmptyEntity();
+        $roles  = $this->rolesList();
 
         if ($this->request->is('post')) {
             $admin = $Admins->patchEntity($admin, $this->request->getData());
@@ -53,34 +79,52 @@ class AdminUsersController extends AppController
             }
             $this->Flash->error('Could not create user. Please fix the errors.');
         }
-        $this->set(compact('admin'));
+
+        $this->set(compact('admin', 'roles'));
+        $this->render('form'); // reuse the same form for add & edit
     }
 
+    /**
+     * GET|POST /admin/users/edit/{id}
+     * Edit basic info; keep existing password if left blank.
+     */
     public function edit($id = null)
     {
         $Admins = $this->fetchTable('Admin');
         $admin  = $Admins->get((int)$id);
+        $roles  = $this->rolesList();
 
-        if ($this->request->is(['post','patch','put'])) {
+        if ($this->request->is(['post', 'patch', 'put'])) {
             $data = $this->request->getData();
-            if (empty($data['password'])) unset($data['password']); // keep old password
+
+            // If password is empty, don't overwrite it
+            if (empty($data['password'])) {
+                unset($data['password']);
+            }
+
             $admin = $Admins->patchEntity($admin, $data);
+
             if ($Admins->save($admin)) {
                 $this->Flash->success('User updated.');
                 return $this->redirect(['action' => 'index']);
             }
             $this->Flash->error('Could not update user.');
         }
-        $this->set(compact('admin'));
+
+        $this->set(compact('admin', 'roles'));
+        $this->render('form');
     }
 
-    // change password only
+    /**
+     * GET|POST /admin/users/password/{id}
+     * Change password only (with confirmation).
+     */
     public function password($id = null)
     {
         $Admins = $this->fetchTable('Admin');
         $admin  = $Admins->get((int)$id);
 
-        if ($this->request->is(['post','patch','put'])) {
+        if ($this->request->is(['post', 'patch', 'put'])) {
             $pwd = (string)($this->request->getData('password') ?? '');
             $cfm = (string)($this->request->getData('confirm_password') ?? '');
 
@@ -97,12 +141,17 @@ class AdminUsersController extends AppController
                 $this->Flash->error('Could not update password.');
             }
         }
+
         $this->set(compact('admin'));
     }
 
+    /**
+     * POST /admin/users/delete/{id}
+     * Delete user (cannot delete yourself).
+     */
     public function delete($id = null)
     {
-        $this->request->allowMethod(['post','delete']);
+        $this->request->allowMethod(['post', 'delete']);
 
         $Admins = $this->fetchTable('Admin');
         $admin  = $Admins->get((int)$id);
@@ -119,6 +168,7 @@ class AdminUsersController extends AppController
         } else {
             $this->Flash->error('Could not delete user.');
         }
+
         return $this->redirect(['action' => 'index']);
     }
 }
