@@ -156,23 +156,25 @@ foreach ($products as $product) {
             font-size: 0.9rem;
             transition: all 0.2s;
             font-weight: 500;
+            color: #000;
         }
 
         .price-range-btn:hover {
             border-color: #333;
-            background: #f5f5f5;
+            background: #eae9e9;
+            color: #000;
         }
 
         .price-range-btn.active {
             background: #333;
-            color: #000000;
+            color: #fff;
             border-color: #333;
         }
 
         .price-divider {
             margin: 0.8rem 0;
             border: none;
-            border-top: 1px solid #eee;
+            border-top: 1px solid #222222;
         }
 
         .custom-price-inputs {
@@ -189,13 +191,10 @@ foreach ($products as $product) {
             border-radius: 6px;
         }
 
-        .price-range-btn {
-            color: #000 !important;
-        }
-
         .custom-price-inputs span {
             color: #666;
         }
+
     </style>
 </head>
 
