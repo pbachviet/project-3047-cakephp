@@ -56,7 +56,7 @@ foreach ($products as $product) {
             cursor: pointer;
         }
 
-        .filter-group select:hover, 
+        .filter-group select:hover,
         .filter-group input:hover {
             border-color: #888;
         }
@@ -86,6 +86,116 @@ foreach ($products as $product) {
         .product-info h4 {
             margin-bottom: 0.3rem;
         }
+
+        /* New styles for price range filter */
+        .price-filter-wrapper {
+            position: relative;
+        }
+
+        .price-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 0.8rem;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            min-width: 200px;
+            justify-content: space-between;
+        }
+
+        .price-display:hover {
+            border-color: #888;
+        }
+
+        .price-display i {
+            font-size: 0.8rem;
+            color: #666;
+            transition: transform 0.2s;
+        }
+
+        .price-display.open i {
+            transform: rotate(180deg);
+        }
+
+        .price-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 0.5rem;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 1rem;
+            z-index: 100;
+            display: none;
+            min-width: 280px;
+        }
+
+        .price-dropdown.show {
+            display: block;
+        }
+
+        .price-range-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .price-range-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .price-range-btn:hover {
+            border-color: #333;
+            background: #f5f5f5;
+        }
+
+        .price-range-btn.active {
+            background: #333;
+            color: #000000;
+            border-color: #333;
+        }
+
+        .price-divider {
+            margin: 0.8rem 0;
+            border: none;
+            border-top: 1px solid #eee;
+        }
+
+        .custom-price-inputs {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .custom-price-inputs input {
+            width: 80px;
+            padding: 0.5rem 0.7rem;
+            font-size: 0.9rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .price-range-btn {
+            color: #000
+        }
+
+        .custom-price-inputs span {
+            color: #666;
+        }
     </style>
 </head>
 
@@ -110,10 +220,37 @@ foreach ($products as $product) {
             </select>
         </div>
 
+        <!--        <div class="filter-group">-->
+        <!--            <label for="priceRange">Max Price ($)</label>-->
+        <!--            <input type="number" id="priceRange" placeholder="e.g. 100">-->
+        <!--        </div>-->
+
         <div class="filter-group">
-            <label for="priceRange">Max Price ($)</label>
-            <input type="number" id="priceRange" placeholder="e.g. 100">
+            <label>Price Range ($)</label>
+            <div class="price-filter-wrapper">
+                <div class="price-display" id="priceDisplay">
+                    <span id="priceDisplayText">All Prices</span>
+                    <i class="fa fa-chevron-down"></i>
+                </div>
+                <div class="price-dropdown" id="priceDropdown">
+                    <div class="price-range-buttons">
+                        <button type="button" class="price-range-btn" data-min="0" data-max="20">$0-20</button>
+                        <button type="button" class="price-range-btn" data-min="20" data-max="40">$20-40</button>
+                        <button type="button" class="price-range-btn" data-min="40" data-max="60">$40-60</button>
+                        <button type="button" class="price-range-btn" data-min="60" data-max="80">$60-80</button>
+
+                    </div>
+                    <hr class="price-divider">
+                    <div class="custom-price-inputs">
+                        <label for="priceRange" style="font-size: 0.9rem; color: #666;">Max Price ($)</label>
+                        <input type="number" id="priceRange" placeholder="e.g. 100" min="0" style="width: 100%;">
+                    </div>
+                </div>
+            </div>
         </div>
+
+
+
 
         <div class="filter-actions">
             <a id="applyFilter"></a>
@@ -124,10 +261,10 @@ foreach ($products as $product) {
 
     <!-- Cart Icon -->
     <div class="cart-button-container">
-        <a href="<?= $this->Url->build(['controller' => 'Cart', 'action' => 'index']) ?>" 
-        class="cart-icon-button" id="cart-toggle">
-        CART <i class="fa fa-shopping-cart"></i>
-        <span class="cart-count"><?= count($this->request->getSession()->read('Cart') ?? []) ?></span>
+        <a href="<?= $this->Url->build(['controller' => 'Cart', 'action' => 'index']) ?>"
+           class="cart-icon-button" id="cart-toggle">
+            CART <i class="fa fa-shopping-cart"></i>
+            <span class="cart-count"><?= count($this->request->getSession()->read('Cart') ?? []) ?></span>
         </a>
     </div>
 
@@ -135,10 +272,10 @@ foreach ($products as $product) {
     <div class="card-container" id="productList">
         <?php foreach ($products as $product): ?>
             <div class="product-card"
-                data-url="<?= $this->Url->build(['controller' => 'Products', 'action' => 'view', $product->product_id]) ?>"
-                data-category="<?= strtolower(h($product->category->category_name ?? '')) ?>"
-                data-name="<?= strtolower(h($product->product_name)) ?>"
-                data-price="<?= h($product->price) ?>">
+                 data-url="<?= $this->Url->build(['controller' => 'Products', 'action' => 'view', $product->product_id]) ?>"
+                 data-category="<?= strtolower(h($product->category->category_name ?? '')) ?>"
+                 data-name="<?= strtolower(h($product->product_name)) ?>"
+                 data-price="<?= h($product->price) ?>">
 
                 <div class="product-image">
                     <?= $this->Html->image(
@@ -158,8 +295,8 @@ foreach ($products as $product) {
                         'url' => ['controller' => 'Products', 'action' => 'addToCart', $product->product_id],
                         'type' => 'post'
                     ]) ?>
-                        <input type="number" name="quantity" value="1" min="1" class="quantity-input">
-                        <?= $this->Form->button('Add To Cart', ['class' => 'btn-add-to-cart']) ?>
+                    <input type="number" name="quantity" value="1" min="1" class="quantity-input">
+                    <?= $this->Form->button('Add To Cart', ['class' => 'btn-add-to-cart']) ?>
                     <?= $this->Form->end() ?>
                 </div>
             </div>
@@ -184,14 +321,64 @@ foreach ($products as $product) {
         const cards = Array.from(document.querySelectorAll('.product-card'));
         const searchInput = document.getElementById('search');
         const categorySelect = document.getElementById('category');
+        const priceDisplay = document.getElementById('priceDisplay');
+        const priceDropdown = document.getElementById('priceDropdown');
+        const priceDisplayText = document.getElementById('priceDisplayText');
+        const priceRangeButtons = document.querySelectorAll('.price-range-btn');
         const priceInput = document.getElementById('priceRange');
-        const applyBtn = document.getElementById('applyFilter');
         const resetBtn = document.getElementById('resetFilter');
+
+        let selectedMinPrice = 0;
+        let selectedMaxPrice = null;
+
+        priceDisplay.addEventListener('click', (e) => {
+            e.stopPropagation();
+            priceDropdown.classList.toggle('show');
+            priceDisplay.classList.toggle('open');
+        });
+        document.addEventListener('click', (e) => {
+            if (!priceDisplay.contains(e.target) && !priceDropdown.contains(e.target)) {
+                priceDropdown.classList.remove('show');
+                priceDisplay.classList.remove('open');
+            }
+        });
+
+        function updatePriceDisplay() {
+            if (priceInput.value) {
+                priceDisplayText.textContent = `$${priceInput.value}`;
+            } else if (selectedMinPrice || selectedMaxPrice) {
+                const maxText = selectedMaxPrice !== null ? `$${selectedMaxPrice}` : '...';
+                priceDisplayText.textContent = `$${selectedMinPrice} - ${maxText}`;
+            } else {
+                priceDisplayText.textContent = 'All Prices';
+            }
+        }
+
+        priceRangeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                priceRangeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedMinPrice = parseFloat(btn.dataset.min);
+                selectedMaxPrice = parseFloat(btn.dataset.max);
+                priceInput.value = '';
+                updatePriceDisplay();
+                applyFilters();
+                setTimeout(() => {
+                    priceDropdown.classList.remove('show');
+                    priceDisplay.classList.remove('open');
+                }, 100);
+            });
+        });
+
+        priceInput.addEventListener('input', () => {
+            priceRangeButtons.forEach(b => b.classList.remove('active'));
+            applyFilters();
+        });
 
         function applyFilters() {
             const keyword = searchInput.value.trim().toLowerCase();
             const category = categorySelect.value.trim().toLowerCase();
-            const maxPrice = parseFloat(priceInput.value) || Infinity;
+            const maxPrice = priceInput.value ? parseFloat(priceInput.value) : selectedMaxPrice;
 
             cards.forEach(card => {
                 const name = card.dataset.name.toLowerCase();
@@ -201,27 +388,26 @@ foreach ($products as $product) {
                 const isVisible =
                     (!keyword || name.includes(keyword)) &&
                     (!category || cat === category) &&
-                    price <= maxPrice;
+                    price >= selectedMinPrice &&
+                    (maxPrice === null || price <= maxPrice);
 
                 card.style.display = isVisible ? 'flex' : 'none';
             });
         }
 
-        function resetFilters() {
+        searchInput.addEventListener('input', applyFilters);
+        categorySelect.addEventListener('change', applyFilters);
+
+        resetBtn.addEventListener('click', () => {
             searchInput.value = '';
             categorySelect.value = '';
             priceInput.value = '';
+            selectedMinPrice = 0;
+            selectedMaxPrice = null;
+            priceRangeButtons.forEach(b => b.classList.remove('active'));
+            updatePriceDisplay();
             applyFilters();
-        }
-
-        applyBtn.addEventListener('click', applyFilters);
-        resetBtn.addEventListener('click', resetFilters);
-        searchInput.addEventListener('input', applyFilters);
-        searchInput.addEventListener('keypress', e => {
-            if (e.key === 'Enter') applyFilters();
         });
-        categorySelect.addEventListener('change', applyFilters);
-        priceInput.addEventListener('input', applyFilters);
 
         cards.forEach(card => {
             card.addEventListener('click', e => {
@@ -230,5 +416,12 @@ foreach ($products as $product) {
                 if (url) window.location.href = url;
             });
         });
+
+        updatePriceDisplay();
+        applyFilters();
     });
+
+
+
 </script>
+
