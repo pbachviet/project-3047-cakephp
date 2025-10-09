@@ -105,6 +105,7 @@ foreach ($products as $product) {
             transition: 0.2s;
             min-width: 200px;
             justify-content: space-between;
+            box-sizing: border-box;
         }
 
         .price-display:hover {
@@ -148,12 +149,12 @@ foreach ($products as $product) {
         }
 
         .price-range-btn {
-            padding: 0.5rem 1rem;
+            padding: 0.6rem 0.8rem;
             border: 1px solid #ddd;
             background: white;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
-            font-size: 0.9rem;
+            font-size: 1rem;
             transition: all 0.2s;
             font-weight: 500;
             color: #000;
@@ -161,20 +162,20 @@ foreach ($products as $product) {
 
         .price-range-btn:hover {
             border-color: #333;
-            background: #eae9e9;
+            background: #f5f5f5;
             color: #000;
         }
 
         .price-range-btn.active {
             background: #333;
-            color: #fff;
+            color: white;
             border-color: #333;
         }
 
         .price-divider {
             margin: 0.8rem 0;
             border: none;
-            border-top: 1px solid #222222;
+            border-top: 1px solid #eee;
         }
 
         .custom-price-inputs {
@@ -185,21 +186,59 @@ foreach ($products as $product) {
 
         .custom-price-inputs input {
             width: 80px;
-            padding: 0.5rem 0.7rem;
-            font-size: 0.9rem;
+            padding: 0.6rem 0.8rem;
+            font-size: 1rem;
             border: 1px solid #ddd;
-            border-radius: 6px;
+            border-radius: 8px;
+            box-sizing: border-box;
         }
 
         .custom-price-inputs span {
             color: #666;
         }
 
+
+       /*Cart Icon */
+        .products-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .products-header h3 {
+            margin: 0;
+        }
+
+        .cart-icon-button {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            text-decoration: none;
+            color: #007bff;
+            font-weight: 500;
+        }
+
+
     </style>
 </head>
 
 <div class="products-index-content">
-    <h3>Products</h3>
+    <div class="products-header">
+        <h3>Products</h3>
+
+        <!-- Cart Icon -->
+        <a href="<?= $this->Url->build(['controller' => 'Cart', 'action' => 'index']) ?>"
+           class="cart-icon-button" id="cart-toggle">
+            <span>CART</span>
+            <i class="fa fa-shopping-cart"></i>
+            <span class="cart-count"><?= count($this->request->getSession()->read('Cart') ?? []) ?></span>
+        </a>
+    </div>
+
+</div>
+
+
 
     <div class="filter-bar">
         <div class="filter-group">
@@ -248,9 +287,6 @@ foreach ($products as $product) {
             </div>
         </div>
 
-
-
-
         <div class="filter-actions">
             <a id="applyFilter"></a>
             <button id="resetFilter"><i class="fa fa-rotate-left"></i> Reset</button>
@@ -258,14 +294,6 @@ foreach ($products as $product) {
     </div>
 
 
-    <!-- Cart Icon -->
-    <div class="cart-button-container">
-        <a href="<?= $this->Url->build(['controller' => 'Cart', 'action' => 'index']) ?>"
-           class="cart-icon-button" id="cart-toggle">
-            CART <i class="fa fa-shopping-cart"></i>
-            <span class="cart-count"><?= count($this->request->getSession()->read('Cart') ?? []) ?></span>
-        </a>
-    </div>
 
     <!-- Product Cards -->
     <div class="card-container" id="productList">
@@ -379,6 +407,8 @@ foreach ($products as $product) {
             const category = categorySelect.value.trim().toLowerCase();
             const maxPrice = priceInput.value ? parseFloat(priceInput.value) : selectedMaxPrice;
 
+            let anyVisible = false;
+
             cards.forEach(card => {
                 const name = card.dataset.name.toLowerCase();
                 const cat = card.dataset.category.toLowerCase();
@@ -391,7 +421,22 @@ foreach ($products as $product) {
                     (maxPrice === null || price <= maxPrice);
 
                 card.style.display = isVisible ? 'flex' : 'none';
+                if (isVisible) anyVisible = true;
             });
+
+            let noProductsDiv = document.getElementById('noProductsMessage');
+            if (!noProductsDiv) {
+                noProductsDiv = document.createElement('div');
+                noProductsDiv.id = 'noProductsMessage';
+                // No matching products found.
+                noProductsDiv.textContent = 'No matching products found.';
+                noProductsDiv.style.margin = '1rem';
+                noProductsDiv.style.fontSize = '1.1rem';
+                noProductsDiv.style.color = '#555';
+                noProductsDiv.style.fontWeight = '800';
+                document.getElementById('productList').appendChild(noProductsDiv);
+            }
+            noProductsDiv.style.display = anyVisible ? 'none' : 'block';
         }
 
         searchInput.addEventListener('input', applyFilters);
