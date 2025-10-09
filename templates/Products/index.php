@@ -190,7 +190,7 @@ foreach ($products as $product) {
         }
 
         .price-range-btn {
-            color: #000
+            color: #000 !important;
         }
 
         .custom-price-inputs span {
