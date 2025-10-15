@@ -237,6 +237,82 @@
             transform: translateY(-3px);
             box-shadow: 0 5px 15px rgba(255, 145, 77, 0.3);
         }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .cart-icon-button {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 22px;
+            background: rgba(255, 145, 77, 0.12);
+            border: 1.5px solid rgba(255, 145, 77, 0.5);
+            border-radius: 40px;
+            color: #ffb347;
+            font-weight: 600;
+            text-decoration: none;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 0 8px rgba(255, 145, 77, 0.25);
+            transition: all 0.35s ease;
+        }
+        
+        .cart-icon-button i {
+            font-size: 1.1rem;
+            transition: transform 0.35s ease;
+        }
+        
+        .cart-icon-button:hover {
+            background: linear-gradient(90deg, #ff914d, #ffb347);
+            color: #111;
+            box-shadow: 0 0 18px rgba(255, 145, 77, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .cart-icon-button:hover i {
+            transform: scale(1.15);
+        }
+        
+        .cart-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #ff3838;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(255, 56, 56, 0.6);
+            animation: cartPulse 1.8s infinite ease-in-out;
+        }
+        
+        @keyframes cartPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.15);
+                opacity: 0.85;
+            }
+        }
 
         /* Responsive adjustments */
         @media (max-width: 768px) {
@@ -260,6 +336,15 @@
                 flex-direction: column;
                 gap: 15px;
             }
+            
+            .header-actions {
+                gap: 15px;
+            }
+            
+            .cart-icon-button {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
         }
     </style>
 </head>
@@ -268,6 +353,7 @@
     <div class="site-wrapper">
         <header class="elegant-header">
             <div class="header-container">
+                <!-- Logo -->
                 <a class="logo-section">
                     <?= $this->Html->link(
                         $this->Html->image('saltynsnacklogo.png', [
@@ -280,7 +366,8 @@
                         ['escape' => false, 'class' => 'logo-section']
                     ) ?>
                 </a>
-
+        
+                <!-- Navigation -->
                 <nav class="main-nav">
                     <ul>
                         <li><?= $this->Html->link('FIND OUT MORE', ['prefix' => false, 'controller' => 'FindOutMore', 'action' => 'index'], ['class' => 'nav-link']) ?></li>
@@ -288,10 +375,19 @@
                         <li><?= $this->Html->link('CONTACT US', ['prefix' => false, 'controller' => 'InquiryPage', 'action' => 'index'], ['class' => 'nav-link']) ?></li>
                     </ul>
                 </nav>
-
-                <a href="../admin/login/" class="login-btn">LOGIN</a>
+        
+                <!-- Actions: Cart + Login -->
+                <div class="header-actions">
+                    <a href="<?= $this->Url->build(['controller' => 'Cart', 'action' => 'index']) ?>" class="cart-icon-button">
+                        <i class="fa fa-shopping-cart"></i>
+                        <span class="cart-label">Cart</span>
+                        <span class="cart-count"><?= count($this->request->getSession()->read('Cart') ?? []) ?></span>
+                    </a>
+                    <a href="../admin/login/" class="login-btn">LOGIN</a>
+                </div>
             </div>
         </header>
+
 
         <main class="main container">
             <?= $this->Flash->render() ?>

@@ -22,7 +22,9 @@
 
     <?php
     $cart = $this->request->getSession()->read('Cart') ?? [];
-    $total = 0;
+    $subtotal = array_reduce($cart, fn($sum, $item) => $sum + ($item['price'] * $item['quantity']), 0);
+    $tax = $subtotal * 0.08; // 8% tax
+    $grandTotal = $subtotal + $tax;
     ?>
 
     <?php if (!empty($cart)): ?>
@@ -32,21 +34,22 @@
                 <h3>Your Order</h3>
                 <ul class="order-items">
                     <?php foreach ($cart as $id => $item): ?>
-                        <?php $subtotal = $item['price'] * $item['quantity']; ?>
-                        <?php $total += $subtotal; ?>
+                        <?php $itemSubtotal = $item['price'] * $item['quantity']; ?>
                         <li class="order-item">
                             <div>
                                 <strong><?= h($item['product_name']) ?></strong><br>
                                 Quantity: <?= $item['quantity'] ?>
                             </div>
                             <div>
-                                $<?= number_format($subtotal, 2) ?>
+                                $<?= number_format($itemSubtotal, 2) ?>
                             </div>
                         </li>
                     <?php endforeach; ?>
                 </ul>
                 <hr>
-                <p class="order-total"><strong>Total: $<?= number_format($total, 2) ?></strong></p>
+                <p>Subtotal: $<?= number_format($subtotal, 2) ?></p>
+                <p>Tax (8%): $<?= number_format($tax, 2) ?></p>
+                <p class="order-total"><strong>Grand Total: $<?= number_format($grandTotal, 2) ?></strong></p>
                 <p class="small-text">All prices include GST. Shipping calculated at checkout.</p>
             </div>
 
@@ -54,6 +57,9 @@
             <div class="checkout-form card">
                 <h3>Billing & Shipping Details</h3>
                 <?= $this->Form->create(null, ['url' => ['action' => 'processCheckout'], 'class' => 'checkout-form-content']) ?>
+
+                    <!-- Hidden input to pass grand total -->
+                    <input type="hidden" name="total" value="<?= number_format($grandTotal, 2) ?>">
 
                     <label for="full_name">Full Name</label>
                     <?= $this->Form->control('full_name', ['label' => false, 'required' => true, 'placeholder' => 'John Doe']) ?>
@@ -193,7 +199,7 @@
 
             } else if (method === 'paypal') {
                 // PayPal buttons already handle redirect, we just need server call
-                // Trigger PayPal flow (rendered below)
+                // Trigger PayPal flow
             } else if (method === 'bank_transfer') {
                 // Submit form for bank transfer
                 submitCheckout({ payment_method: 'bank_transfer' });
@@ -205,7 +211,7 @@
             style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal' },
             createOrder: function(data, actions) {
                 return actions.order.create({
-                    purchase_units: [{ amount: { value: '<?= number_format($total,2) ?>' } }]
+                    purchase_units: [{ amount: { value: '<?= number_format($grandTotal,2) ?>' } }]
                 });
             },
             onApprove: function(data, actions) {
@@ -222,6 +228,7 @@
         }).render('#paypal-button-container');
     });
 </script>
+
 
 <style>
     .checkout-page {

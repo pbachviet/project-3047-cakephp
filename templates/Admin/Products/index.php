@@ -24,7 +24,7 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
     <a class="navbar-brand" href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'index']) ?>">
-      <i class="fas fa-shield-alt me-2"></i> Admin Panel
+      <i class="fa-solid fa-arrow-left"></i> Back To Admin Panel
     </a>
     <div class="navbar-nav ms-auto">
       <span class="navbar-text me-3">
@@ -79,6 +79,7 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
                     <th class="text-end"><i class="fas fa-dollar-sign me-1"></i> Price</th>
                     <th class="text-center"><i class="fas fa-image me-1"></i> Image</th>
                     <th class="text-end"><i class="fas fa-chart-line me-1"></i> Sales</th>
+                    <th class="text-center"><i class="fas fa-cubes me-1"></i> Stock</th>
                     <th class="text-center"><i class="fas fa-clock me-1"></i> Created At</th>
                     <th class="text-center" style="width: 190px;"><i class="fas fa-cog me-1"></i> Actions</th>
                   </tr>
@@ -100,6 +101,7 @@ $total = $isCountable ? (is_array($products) ? count($products) : $products->cou
                       <?php endif; ?>
                     </td>
                     <td class="text-end"><?= $p->sales !== null ? $this->Number->format($p->sales) : '—' ?></td>
+                    <td class="text-center"><?= h($p->stock ?? 0) ?></td>
                     <td class="text-center">
                       <?php $dt = $p->created_at ?? null; $isDate = $dt instanceof \DateTimeInterface; ?>
                       <div><?= $isDate ? $dt->format('M d, Y') : h($p->created_at) ?></div>

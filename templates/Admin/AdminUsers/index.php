@@ -31,7 +31,7 @@ $initial = function($first, $last, $email) {
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
     <a class="navbar-brand" href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'index']) ?>">
-      <i class="fas fa-shield-alt me-2"></i> Admin Panel
+      <i class="fa-solid fa-arrow-left"></i> Back To Admin Panel
     </a>
     <div class="navbar-nav ms-auto">
       <span class="navbar-text me-3">
@@ -57,9 +57,6 @@ $initial = function($first, $last, $email) {
         </h1>
         <div class="d-flex align-items-center gap-2">
           <span class="badge bg-warning text-dark"><?= (int)$total ?> Total</span>
-          <?= $this->Html->link('<i class="fa-solid fa-user-plus me-1"></i> New User',
-                ['action' => 'add'],
-                ['class'=>'btn btn-sm btn-success', 'escapeTitle'=>false]) ?>
         </div>
       </div>
 
@@ -132,11 +129,15 @@ $initial = function($first, $last, $email) {
                               ['action' => 'edit', $u->id],
                               ['escape' => false, 'class' => 'btn btn-sm btn-primary']
                             ) ?>
-                        <?= $this->Html->link(
-                              '<i class="fas fa-key"></i> Change',
-                              ['action' => 'password', $u->id],
-                              ['escape' => false, 'class' => 'btn btn-sm btn-warning text-dark']
-                            ) ?>
+                        <?= $this->Form->postLink(
+                            '<i class="fas fa-envelope"></i> Send Reset Link',
+                            ['prefix' => 'Admin', 'controller' => 'AdminUsers', 'action' => 'sendResetLink', $u->id],
+                            [
+                                'escape' => false,
+                                'confirm' => 'Send a password reset email to this user?',
+                                'class' => 'btn btn-sm btn-warning text-dark'
+                            ]
+                        ) ?>
                         <?= $this->Form->postLink(
                               '<i class="fas fa-trash-alt"></i> Delete',
                               ['action' => 'delete', $u->id],

@@ -10,6 +10,8 @@ $email = $this->Identity?->get('email') ?? 'Administrator';
 
 $productsCount  = isset($productsCount)  ? (int)$productsCount  : null;
 $inquiriesCount = isset($inquiriesCount) ? (int)$inquiriesCount : null;
+$salesTotal     = isset($salesTotal)     ? (float)$salesTotal   : null;
+$itemsSold      = isset($itemsSold)      ? (int)$itemsSold      : null;
 ?>
 
 <!DOCTYPE html>
@@ -30,102 +32,150 @@ $inquiriesCount = isset($inquiriesCount) ? (int)$inquiriesCount : null;
       --ring:rgba(234,179,8,.35);
       --white:#fff;
     }
-
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
     body.admin-dashboard{
-      min-height:100vh;
-      margin:0;
-      color:var(--white);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      color: var(--white);
       background:
         radial-gradient(120% 160% at 15% 0%, #4b4444 0%, #2c2626 45%, #161314 100%),
         linear-gradient(180deg, #161314, #161314);
+      background-attachment: fixed;
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
     }
-
+    
     .wrap{
-      max-width:1100px;
-      margin:48px auto 72px auto;
-      padding:0 20px;
+      flex: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 20px 20px 20px;
     }
-
+    
     .badge-pill{
-      display:inline-flex;align-items:center;gap:.5rem;
-      background:linear-gradient(180deg,var(--gold),var(--gold-dark));
-      color:#0a0a0a;font-weight:700;border-radius:999px;
-      padding:.35rem .85rem;font-size:.85rem;letter-spacing:.02em;
-      box-shadow:0 0 0 .18rem var(--ring), 0 .6rem 2rem rgba(0,0,0,.35);
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+      color: #0a0a0a;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: .35rem .85rem;
+      font-size: .85rem;
+      letter-spacing: .02em;
+      box-shadow: 0 0 0 .18rem var(--ring), 0 .6rem 2rem rgba(0,0,0,.35);
     }
-
+    
     .hero{
-      background:rgba(255,255,255,.03);
-      border:1px solid rgba(255,255,255,.06);
-      border-radius:20px;
-      padding:28px 26px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 20px;
+      padding: 28px 26px;
       backdrop-filter: blur(6px);
-      box-shadow:0 .6rem 2rem rgba(0,0,0,.35);
+      box-shadow: 0 .6rem 2rem rgba(0,0,0,.35);
+      margin-top: 14px;
     }
     .hero h1{
-      margin:10px 0 6px 0;
-      font-size:2.1rem;letter-spacing:.01em;
+      margin: 10px 0 6px 0;
+      font-size: 2.1rem;
+      letter-spacing: .01em;
     }
     .hero p{
-      margin:0;color:var(--muted);font-size:1rem;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
     }
-
+    
     .grid{
-      margin-top:22px;
-      display:grid;
+      margin-top: 22px;
+      display: grid;
       grid-template-columns: repeat(12, 1fr);
-      gap:18px;
+      gap: 18px;
+      padding-bottom: 20px;
     }
     .col-4{ grid-column: span 4; }
     @media (max-width: 900px){
       .col-4{ grid-column: span 12; }
     }
-
+    
     .card{
-      background:rgba(255,255,255,.035);
-      border:1px solid rgba(255,255,255,.07);
-      border-radius:18px;
-      padding:18px 18px 16px 18px;
-      position:relative;
+      background: rgba(255,255,255,.035);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 18px;
+      padding: 18px 18px 16px 18px;
+      position: relative;
       transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
     }
     .card:hover{
       transform: translateY(-4px);
       border-color: rgba(234,179,8,.55);
-      box-shadow:0 .9rem 2.2rem rgba(0,0,0,.45), 0 0 0 .20rem var(--ring);
+      box-shadow: 0 .9rem 2.2rem rgba(0,0,0,.45), 0 0 0 .20rem var(--ring);
     }
     .card .icon{
-      width:44px;height:44px;border-radius:12px;
-      background:linear-gradient(180deg,var(--gold),var(--gold-dark));
-      display:inline-flex;align-items:center;justify-content:center;
-      color:#111;box-shadow: 0 2px 8px rgba(0,0,0,.35);
-      margin-bottom:10px;font-size:1.1rem;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #111;
+      box-shadow: 0 2px 8px rgba(0,0,0,.35);
+      margin-bottom: 10px;
+      font-size: 1.1rem;
     }
-    .card h3{
-      margin:6px 0 6px 0;font-size:1.15rem;letter-spacing:.01em;
+    .card h3 {
+      margin: 6px 0 6px 0;
+      font-size: 1.15rem;
+      letter-spacing: .01em;
+      color: var(--white);
     }
     .card p{
-      color:var(--muted);margin:0 0 14px 0;font-size:.95rem;min-height:2.3em;
+      color: var(--muted);
+      margin: 0 0 14px 0;
+      font-size: .95rem;
+      min-height: 2.3em;
     }
     .card a.btn{
-      display:inline-flex;align-items:center;gap:.55rem;
-      color:#0c0c0c;background:linear-gradient(180deg,var(--gold),var(--gold-dark));
-      border-radius:999px;padding:.55rem .9rem;font-weight:700;
-      text-decoration:none;border:0;box-shadow:0 0 0 .18rem var(--ring);
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      color: #0c0c0c;
+      background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+      border-radius: 999px;
+      padding: .55rem .9rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 0;
+      box-shadow: 0 0 0 .18rem var(--ring);
     }
-    .card a.btn:hover{ filter:brightness(1.04); }
-
+    .card a.btn:hover{ filter: brightness(1.04); }
+    
     .stat{
-      position:absolute;right:12px;top:12px;
-      font-size:.80rem;color:#0a0a0a;font-weight:800;
-      background:linear-gradient(180deg,var(--gold),var(--gold-dark));
-      padding:.25rem .55rem;border-radius:10px;
-      box-shadow:0 2px 8px rgba(0,0,0,.3);
-    }
-
-    .footer-note{
-      margin-top:28px;color:var(--muted);font-size:.9rem;text-align:center;
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      font-size: .80rem;
+      color: #0a0a0a;
+      font-weight: 800;
+      background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+      padding: .25rem .55rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
     }
   </style>
 </head>
@@ -198,7 +248,7 @@ $inquiriesCount = isset($inquiriesCount) ? (int)$inquiriesCount : null;
         </div>
       </div>
 
-      <!-- Content Blocks (Admin Only) -->
+      <!-- Content Blocks -->
       <div class="col-4">
         <div class="card">
           <div class="icon"><i class="fa-solid fa-layer-group"></i></div>
@@ -221,6 +271,26 @@ $inquiriesCount = isset($inquiriesCount) ? (int)$inquiriesCount : null;
           <?= $this->Html->link(
             'View Orders <i class="fa-solid fa-arrow-right-long"></i>',
             ['prefix' => 'Admin', 'controller' => 'Orders', 'action' => 'index'],
+            ['class' => 'btn', 'escapeTitle' => false]
+          ) ?>
+        </div>
+      </div>
+
+      <!-- Sales Reports -->
+      <div class="col-4">
+        <div class="card">
+          <?php if ($salesTotal !== null && $itemsSold !== null): ?>
+            <span class="stat">$<?= $this->Number->format($salesTotal, ['places' => 0]) ?></span>
+          <?php endif; ?>
+          <div class="icon"><i class="fa-solid fa-chart-line"></i></div>
+          <h3>Sales Reports</h3>
+          <p>View revenue trends and total quantities sold.</p>
+          <?php if ($itemsSold !== null): ?>
+            <p><strong><?= $this->Number->format($itemsSold) ?></strong> items sold</p>
+          <?php endif; ?>
+          <?= $this->Html->link(
+            'View Reports <i class="fa-solid fa-arrow-right-long"></i>',
+            ['prefix' => 'Admin', 'controller' => 'Reports', 'action' => 'sales'],
             ['class' => 'btn', 'escapeTitle' => false]
           ) ?>
         </div>

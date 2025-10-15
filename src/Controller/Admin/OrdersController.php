@@ -7,6 +7,11 @@ use App\Controller\AppController;
 
 class OrdersController extends AppController
 {
+    /**
+     * @var \App\Model\Table\OrdersTable
+     */
+    protected $Orders;
+
     public function initialize(): void
     {
         parent::initialize();
@@ -19,7 +24,7 @@ class OrdersController extends AppController
         $orders = $this->paginate(
             $this->Orders->find('all')
                 ->contain(['OrderItems'])
-                ->order(['Orders.created' => 'DESC'])
+                ->orderBy(['Orders.created' => 'DESC']) 
         );
 
         $this->set(compact('orders'));
@@ -27,10 +32,7 @@ class OrdersController extends AppController
 
     public function view($id = null)
     {
-        $order = $this->Orders->get($id, [
-            'contain' => ['OrderItems']
-        ]);
-
+        $order = $this->Orders->get($id, contain: ['OrderItems']);
         $this->set(compact('order'));
     }
 }

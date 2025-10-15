@@ -8,59 +8,226 @@ $this->assign('title', 'Create Admin Account');
 
       <div class="login-header">
         <h1>Create your admin account</h1>
-        <p style="margin:6px 0 0; color:#6b7280; font-weight:600">Use your work email and a strong password.</p>
+        <p style="margin:6px 0 0; color:#6b7280; font-weight:600">
+          Use your work email and a strong password.
+        </p>
       </div>
 
+      <!-- Render CakePHP flash messages -->
       <?= $this->Flash->render() ?>
 
-      <?= $this->Form->create(null, [
-        'url' => ['prefix'=>'Admin','controller'=>'Admin','action'=>'register'],
+      <!-- Pass $admin entity to FormHelper -->
+      <?= $this->Form->create($admin, [
+        'url' => ['prefix' => 'Admin', 'controller' => 'Admin', 'action' => 'register'],
         'class' => 'login-form', 'novalidate' => true, 'autocomplete' => 'off'
       ]) ?>
 
-        <div class="form-group">
-          <?= $this->Form->control('email', [
-            'type'=>'email','label'=>'Email *','class'=>'form-control',
-            'required'=>true,'placeholder'=>'admin@example.com','autocomplete'=>'email'
-          ]) ?>
-        </div>
-
-        <div class="form-group">
-          <?= $this->Form->control('password', [
-            'type'=>'password','label'=>'Password *','class'=>'form-control',
-            'required'=>true,'placeholder'=>'At least 8 characters','autocomplete'=>'new-password','minlength'=>8
-          ]) ?>
-        </div>
-
-        <div class="form-group">
-          <?= $this->Form->control('confirm_password', [
-            'type'=>'password','label'=>'Confirm Password *','class'=>'form-control',
-            'required'=>true,'placeholder'=>'Re-enter password','autocomplete'=>'new-password','minlength'=>8
-          ]) ?>
-        </div>
-
-        <?php if (env('ADMIN_SIGNUP_KEY')): ?>
-          <div class="form-group">
-            <?= $this->Form->control('invite_key', [
-              'type'=>'text','label'=>'Invite Code *','class'=>'form-control','required'=>true,'placeholder'=>'Enter invite code'
-            ]) ?>
-          </div>
+      <div class="form-group" data-field="email">
+        <?= $this->Form->control('email', [
+          'type' => 'email',
+          'label' => 'Email *',
+          'class' => 'form-control',
+          'required' => true,
+          'placeholder' => 'admin@example.com',
+          'autocomplete' => 'email'
+        ]) ?>
+        <?php if (!empty($fieldErrors['email'])): ?>
+          <small class="error-message" style="color:#dc2626; display:block; margin-top:4px;">
+            <?= h($fieldErrors['email']) ?>
+          </small>
         <?php endif; ?>
+      </div>
 
-        <div class="form-actions">
-          <?= $this->Form->button('Create account', ['class'=>'btn btn-primary btn-block']) ?>
+      <div class="form-group" data-field="password">
+        <?= $this->Form->control('password', [
+          'type' => 'password',
+          'label' => 'Password *',
+          'class' => 'form-control',
+          'required' => true,
+          'placeholder' => 'At least 8 characters',
+          'autocomplete' => 'new-password',
+          'minlength' => 8
+        ]) ?>
+        <small class="strength-message" style="display:block; margin-top:4px;"></small>
+        <?php if (!empty($fieldErrors['password'])): ?>
+          <small class="error-message" style="color:#dc2626; display:block; margin-top:4px;">
+            <?= h($fieldErrors['password']) ?>
+          </small>
+        <?php endif; ?>
+      </div>
+
+      <div class="form-group" data-field="confirm_password">
+        <?= $this->Form->control('confirm_password', [
+          'type' => 'password',
+          'label' => 'Confirm Password *',
+          'class' => 'form-control',
+          'required' => true,
+          'placeholder' => 'Re-enter password',
+          'autocomplete' => 'new-password',
+          'minlength' => 8
+        ]) ?>
+        <?php if (!empty($fieldErrors['confirm_password'])): ?>
+          <small class="error-message" style="color:#dc2626; display:block; margin-top:4px;">
+            <?= h($fieldErrors['confirm_password']) ?>
+          </small>
+        <?php endif; ?>
+      </div>
+
+      <?php if (env('ADMIN_SIGNUP_KEY')): ?>
+        <div class="form-group" data-field="invite_key">
+          <?= $this->Form->control('invite_key', [
+            'type' => 'text',
+            'label' => 'Invite Code *',
+            'class' => 'form-control',
+            'required' => true,
+            'placeholder' => 'Enter invite code'
+          ]) ?>
+          <?php if (!empty($fieldErrors['invite_key'])): ?>
+            <small class="error-message" style="color:#dc2626; display:block; margin-top:4px;">
+              <?= h($fieldErrors['invite_key']) ?>
+            </small>
+          <?php endif; ?>
         </div>
+      <?php endif; ?>
+
+      <div class="form-actions">
+        <?= $this->Form->button('Create account', ['class' => 'btn btn-primary btn-block']) ?>
+      </div>
 
       <?= $this->Form->end() ?>
 
       <div class="login-footer">
-        <p>Already have an account? <a class="password-link" href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'login']) ?>">Log in</a></p>
-        <p><a href="<?= $this->Url->build(['controller'=>'Homepage','action'=>'index','prefix'=>false]) ?>">← Back to Homepage</a></p>
+        <p>Already have an account?
+          <a class="password-link" href="<?= $this->Url->build(['prefix' => 'Admin', 'controller' => 'Admin', 'action' => 'login']) ?>">Log in</a>
+        </p>
+        <p>
+          <a href="<?= $this->Url->build(['controller' => 'Homepage', 'action' => 'index', 'prefix' => false]) ?>">← Back to Homepage</a>
+        </p>
       </div>
 
     </div>
   </div>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.querySelector('.login-form');
+  if (!form) return;
+
+  // Use IDs generated by CakePHP
+  const fields = {
+    email: document.getElementById('email'),
+    password: document.getElementById('password'),
+    confirm_password: document.getElementById('confirm-password'),
+    invite_key: document.getElementById('invite-key') // may be null
+  };
+
+  const strengthMsg = form.querySelector('.strength-message');
+
+  // Show/hide error messages
+  function showError(fieldName, message) {
+    const group = form.querySelector(`.form-group[data-field="${fieldName}"]`);
+    if (!group) return;
+
+    let msg = group.querySelector('.error-message');
+    if (!msg) {
+      msg = document.createElement('small');
+      msg.className = 'error-message';
+      msg.style.color = '#dc2626';
+      msg.style.display = 'block';
+      msg.style.marginTop = '4px';
+      group.appendChild(msg);
+    }
+    msg.textContent = message;
+    msg.style.display = message ? 'block' : 'none';
+  }
+
+  // Check password strength
+  function checkStrength(password) {
+    let strength = 0;
+    if (password.length >= 8) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[a-z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+    if (strength <= 2) return {level: 'Weak', color: '#dc2626'};
+    if (strength === 3) return {level: 'Medium', color: '#f59e0b'};
+    return {level: 'Strong', color: '#16a34a'};
+  }
+
+  // Password input listener
+  if (fields.password) {
+    fields.password.addEventListener('input', function () {
+      const result = checkStrength(fields.password.value);
+      strengthMsg.textContent = fields.password.value ? `Password strength: ${result.level}` : '';
+      strengthMsg.style.color = result.color;
+      showError('password', '');
+    });
+  }
+
+  // Confirm password listener
+  if (fields.confirm_password) {
+    fields.confirm_password.addEventListener('input', function () {
+      if (fields.password.value !== fields.confirm_password.value) {
+        showError('confirm_password', 'Passwords do not match.');
+      } else {
+        showError('confirm_password', '');
+      }
+    });
+  }
+
+  // Form submit validation
+  form.addEventListener('submit', function (e) {
+    let valid = true;
+
+    // Email check
+    if (!fields.email.value.includes('@')) {
+      showError('email', 'Please enter a valid email address.');
+      valid = false;
+    } else {
+      showError('email', '');
+    }
+
+    // Password check
+    const pwd = fields.password.value;
+    const confirmPwd = fields.confirm_password.value;
+    const hasUpper = /[A-Z]/.test(pwd);
+    const hasLower = /[a-z]/.test(pwd);
+    const hasNumber = /[0-9]/.test(pwd);
+    const hasSpecial = /[^A-Za-z0-9]/.test(pwd);
+    const isLong = pwd.length >= 8;
+
+    if (!(hasUpper && hasLower && hasNumber && hasSpecial && isLong)) {
+      showError('password', 'Password must be at least 8 characters long and include uppercase, lowercase, number, and special character.');
+      valid = false;
+    } else {
+      showError('password', '');
+    }
+
+    // Confirm password match
+    if (pwd !== confirmPwd) {
+      showError('confirm_password', 'Passwords do not match.');
+      valid = false;
+    } else {
+      showError('confirm_password', '');
+    }
+
+    // Invite key validation if present
+    if (fields.invite_key && fields.invite_key.required && !fields.invite_key.value.trim()) {
+      showError('invite_key', 'Invite code is required.');
+      valid = false;
+    } else if (fields.invite_key) {
+      showError('invite_key', '');
+    }
+
+    if (!valid) {
+      e.preventDefault(); // prevent form submission
+    }
+  });
+});
+</script>
+
 
 <style>
 /* Reuse Snack & Bold theme (same as your login) */

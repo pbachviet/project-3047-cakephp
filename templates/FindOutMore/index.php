@@ -12,7 +12,6 @@
     <link rel="stylesheet" href="webroot/css/homepagestyle.css">
     
     <style>
-        /* Additional styles for the Find Out More page */
         .hero-about {
             background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f5a623"/></svg>');
             background-size: cover;
@@ -288,6 +287,63 @@
             box-shadow: 0 10px 20px rgba(0,0,0,0.2);
         }
         
+        .snack-tips {
+            background-color: #fff8f0;
+            padding: 80px 20px;
+            margin-bottom: 80px;
+        }
+
+        .snack-tips-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .snack-tips .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 50px;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+
+        .tip-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            padding: 30px;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .tip-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .tip-icon {
+            font-size: 2.5rem;
+            color: #f5a623;
+            margin-bottom: 15px;
+        }
+
+        .tip-card h3 {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .tip-card p {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        
         @media (max-width: 768px) {
             .story-grid,
             .values-grid,
@@ -306,6 +362,10 @@
             .step {
                 margin-bottom: 40px;
             }
+            
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -321,7 +381,6 @@
                 <p>Our mission is simple: to deliver bold flavors and satisfy cravings with speed, quality, and a smile.</p>
             </div>
             <div class="story-image">
-                <!-- Replace with actual image -->
                 <?= $this->Html->image('about-story.jpg', ['alt' => 'Our story']) ?>
             </div>
         </div>
@@ -418,6 +477,30 @@
                             <p>Snack Enthusiast</p>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Snack Tips & Recipes Section -->
+    <section class="snack-tips">
+        <div class="snack-tips-container">
+            <h2 class="section-title">Snack Tips & Recipes</h2>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <div class="tip-icon"><i class="fas fa-cookie-bite"></i></div>
+                    <h3>DIY Trail Mix Perfection</h3>
+                    <p>Combine your favorite nuts, dried fruits, and a touch of chocolate chips for a balanced, energizing snack. Pro tip: add coconut flakes for a tropical twist!</p>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon"><i class="fas fa-blender"></i></div>
+                    <h3>Sweet & Savory Popcorn</h3>
+                    <p>Melt butter with a drizzle of honey and a pinch of sea salt. Pour over freshly popped popcorn for a movie-night favorite that balances sweet and salty perfectly.</p>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon"><i class="fas fa-apple-alt"></i></div>
+                    <h3>Healthy Crunch Hack</h3>
+                    <p>Slice apples thin and bake them at low heat for 2 hours. Sprinkle cinnamon for a guilt-free, crispy treat that pairs beautifully with peanut butter.</p>
                 </div>
             </div>
         </div>

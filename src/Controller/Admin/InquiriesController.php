@@ -6,7 +6,7 @@ namespace App\Controller\Admin;
 
 use Cake\Http\Exception\NotFoundException;
 use Cake\Mailer\Mailer;
-use Cake\I18n\FrozenTime;
+use Cake\I18n\DateTime;
 
 class InquiriesController extends AppController
 {
@@ -90,33 +90,39 @@ class InquiriesController extends AppController
     public function reply($id = null)
     {
         $this->request->allowMethod(['post']);
-
+    
         $inquiry = $this->Inquiries->get($id);
-
-        $to       = (string)$this->request->getData('to');
-        $subject  = (string)$this->request->getData('subject');
-        $message  = (string)$this->request->getData('message');
-
+    
+        $to       = trim((string)$this->request->getData('to'));
+        $subject  = trim((string)$this->request->getData('subject'));
+        $message  = trim((string)$this->request->getData('message'));
+    
+        if (empty($to) || empty($subject) || empty($message)) {
+            $this->Flash->error(__('Please fill in all required fields.'));
+            return $this->redirect(['action' => 'view', $id]);
+        }
+    
         try {
             $mailer = new \Cake\Mailer\Mailer('default');
-            $mailer->setFrom(['no-reply@yourapp.com' => 'Admin'])
-                ->setTo($to)
-                ->setSubject($subject)
-                ->deliver($message);
-
-            // mark as replied (boolean flag)
-            $inquiry->replied = 1;
-
-            if (!$this->Inquiries->save($inquiry)) {
-                $this->Flash->error(__('Reply sent but failed to update status.'));
+            $mailer->setFrom(['saltyandbold@u25s2201.iedev.org' => 'Salty & Bold Admin'])
+                   ->setTo($to)
+                   ->setSubject($subject)
+                   ->deliver($message);
+    
+            // mark as replied and record timestamp
+            $inquiry->replied = true;
+            $inquiry->reply_time = new \Cake\I18n\DateTime();
+    
+            if ($this->Inquiries->save($inquiry)) {
+                $this->Flash->success(__('Reply has been sent successfully.'));
             } else {
-                $this->Flash->success(__('Reply sent successfully.'));
+                $this->Flash->warning(__('Email sent, but failed to update inquiry status.'));
             }
-        } catch (\Throwable $e) {
+    
+        } catch (\Exception $e) {
             $this->Flash->error(__('Failed to send reply: {0}', $e->getMessage()));
         }
-
+    
         return $this->redirect(['action' => 'view', $id]);
     }
-
 }

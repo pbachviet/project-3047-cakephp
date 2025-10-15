@@ -87,17 +87,16 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
             'unauthenticatedRedirect' => '/login',
             'queryParam' => 'redirect',
         ]);
-
-        // Common field mapping
+    
         $fields = [
             'username' => 'email',
             'password' => 'password',
         ];
-
-        // Session authenticator (no identifier needed)
+    
+        // Session authenticator
         $service->loadAuthenticator('Authentication.Session');
-
-        // Form authenticator with identifier config
+    
+        // Form authenticator with embedded identifier config 
         $service->loadAuthenticator('Authentication.Form', [
             'fields' => $fields,
             'loginUrl' => '/login',
@@ -106,14 +105,13 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
                     'fields' => $fields,
                     'resolver' => [
                         'className' => 'Authentication.Orm',
-                        'userModel' => 'Admin',
+                        'userModel' => 'Admin', 
                     ],
                 ],
             ],
         ]);
-
+    
         return $service;
     }
-
 
 }

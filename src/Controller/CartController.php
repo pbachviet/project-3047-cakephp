@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\Core\Configure;
+use Cake\Event\EventInterface;
 use Cake\Http\Client;
 use Cake\Http\Exception\NotFoundException;
-use Cake\Event\EventInterface;
-use Cake\Core\Configure;
-use Cake\Mailer\Mailer; 
+use Cake\Mailer\Mailer;
 
 class CartController extends AppController
 {
@@ -26,10 +26,11 @@ class CartController extends AppController
         }
 
         $product = $this->fetchTable('Products')->get($id);
-        $cart = $this->request->getSession()->read('Cart') ?? [];
+        $session = $this->request->getSession();
+        $cart = $session->read('Cart') ?? [];
 
         if (isset($cart[$id])) {
-            $cart[$id]['quantity'] += 1;
+            $cart[$id]['quantity']++;
         } else {
             $cart[$id] = [
                 'product_name' => $product->product_name,
@@ -38,73 +39,95 @@ class CartController extends AppController
             ];
         }
 
-        $this->request->getSession()->write('Cart', $cart);
-        $this->Flash->success(__('Added {0} to cart', $product->product_name));
+        $session->write('Cart', $cart);
+        $this->Flash->success(__('{0} added to your cart.', $product->product_name));
+
         return $this->redirect($this->referer());
     }
 
     // View cart
     public function index()
     {
-        $cart = $this->request->getSession()->read('Cart') ?? [];
-        $total = 0;
-        foreach ($cart as $item) {
-            $total += $item['price'] * $item['quantity'];
-        }
+        $session = $this->request->getSession();
+        $cart = $session->read('Cart') ?? [];
+
+        $total = array_reduce($cart, fn($sum, $item) => $sum + ($item['price'] * $item['quantity']), 0);
+
         $this->set(compact('cart', 'total'));
     }
 
     // Remove item from cart
     public function remove($id)
     {
-        $cart = $this->request->getSession()->read('Cart') ?? [];
+        $session = $this->request->getSession();
+        $cart = $session->read('Cart') ?? [];
+
         if (isset($cart[$id])) {
             unset($cart[$id]);
-            $this->request->getSession()->write('Cart', $cart);
-            $this->Flash->success(__('Item removed from cart'));
+            $session->write('Cart', $cart);
+            $this->Flash->success(__('Item removed from your cart.'));
         }
+
         return $this->redirect(['action' => 'index']);
     }
 
-    // Checkout Page
+    // Checkout page
     public function checkout()
     {
-        $cart = $this->request->getSession()->read('Cart') ?? [];
-
+        $session = $this->request->getSession();
+        $cart = $session->read('Cart') ?? [];
+    
         if (empty($cart)) {
-            $this->Flash->error('Your cart is empty.');
+            $this->Flash->error(__('Your cart is empty.'));
             return $this->redirect(['action' => 'index']);
         }
-
-        $total = 0;
-        foreach ($cart as $item) {
-            $total += $item['price'] * $item['quantity'];
+    
+        // Calculate total quantity of all items
+        $totalQuantity = array_sum(array_column($cart, 'quantity'));
+        $maxTotalQuantity = 100;
+    
+        if ($totalQuantity > $maxTotalQuantity) {
+            $contactUrl = $this->request->getAttribute('webroot') . 'contact';
+            $contactLink = '<a href="' . $contactUrl . '" style="color:#ff914d; text-decoration:underline;">contact form</a>';
+    
+            $this->Flash->error(
+                "We really appreciate big orders but for quantities over {$maxTotalQuantity}, please reach out via email, phone, or our {$contactLink} so we can assist you personally.",
+                ['escape' => false]
+            );
+            return $this->redirect(['action' => 'index']);
         }
-
-        $this->set(compact('cart', 'total'));
+    
+        // Recalculate totals from session cart
+        $subtotal = array_reduce($cart, fn($sum, $item) => $sum + ($item['price'] * $item['quantity']), 0);
+        $tax = $subtotal * 0.1; // 8% tax
+        $grandTotal = $subtotal + $tax;
+    
+        // Pass the grand total (including tax) to the checkout view
+        $this->set(compact('cart', 'subtotal', 'tax', 'grandTotal'));
     }
 
-    // Handle Checkout (after payment success)
+
+    // Process checkout (save order + send email)
     public function processCheckout()
     {
         $this->request->allowMethod(['post']);
-        $cart = $this->request->getSession()->read('Cart') ?? [];
-
+        $session = $this->request->getSession();
+        $cart = $session->read('Cart') ?? [];
+    
         if (empty($cart)) {
-            $this->Flash->error('Your cart is empty.');
+            $this->Flash->error(__('Your cart is empty.'));
             return $this->redirect(['action' => 'index']);
         }
-
-        // Load Orders table
+    
+        // Recalculate totals based on current cart quantities
+        $subtotal = array_reduce($cart, fn($sum, $item) => $sum + ($item['price'] * $item['quantity']), 0);
+        $tax = $subtotal * 0.1; // 10% tax
+        $grandTotal = $subtotal + $tax;
+    
         $ordersTable = $this->fetchTable('Orders');
         $orderItemsTable = $this->fetchTable('OrderItems');
-
-        $total = 0;
-        foreach ($cart as $item) {
-            $total += $item['price'] * $item['quantity'];
-        }
-
-        // Create new order entity
+    
+        // Create new order
         $order = $ordersTable->newEmptyEntity();
         $order->order_number = 'ORD' . time();
         $order->full_name = $this->request->getData('full_name');
@@ -113,11 +136,13 @@ class CartController extends AppController
         $order->city = $this->request->getData('city');
         $order->postcode = $this->request->getData('postcode');
         $order->payment_method = $this->request->getData('payment_method');
-        $order->total = $total;
-
+        $order->subtotal = $subtotal;
+        $order->tax = $tax;
+        $order->total = $grandTotal;
+    
         if ($ordersTable->save($order)) {
-            // Save each item
-            foreach ($cart as $productId => $item) {
+            // Save order items with correct quantities
+            foreach ($cart as $item) {
                 $orderItem = $orderItemsTable->newEmptyEntity();
                 $orderItem->order_id = $order->id;
                 $orderItem->product_name = $item['product_name'];
@@ -125,37 +150,42 @@ class CartController extends AppController
                 $orderItem->quantity = $item['quantity'];
                 $orderItemsTable->save($orderItem);
             }
-
-            // Send order confirmation email
-            $mailer = new Mailer('default');
-            $mailer->setFrom([env('EMAIL_FROM') => 'Salty & Bold'])
-                ->setTo($order->email)
-                ->setSubject('Your Order Confirmation - ' . $order->order_number)
-                ->setEmailFormat('html')
-                ->setViewVars([
-                    'name' => $order->full_name,
-                    'orderNumber' => $order->order_number,
-                    'total' => $total,
-                    'cart' => $cart
-                ]);
-
-            $mailer->viewBuilder()->setTemplate('order_confirmation');
-            $mailer->deliver();
-
-            // Clear cart
-            $this->request->getSession()->delete('Cart');
-
-            $this->set([
-                'orderId' => $order->order_number,
-                'total' => $total
-            ]);
-            $this->render('thankyou');
-        } else {
-            $this->Flash->error('Unable to save your order. Please try again.');
-            return $this->redirect(['action' => 'checkout']);
+    
+            // Send confirmation email
+            try {
+                $mailer = new Mailer('default');
+                $mailer->setTo($order->email)
+                    ->setSubject('Order Confirmation - ' . $order->order_number)
+                    ->setEmailFormat('html')
+                    ->setViewVars([
+                        'name' => $order->full_name,
+                        'orderNumber' => $order->order_number,
+                        'subtotal' => $subtotal,
+                        'tax' => $tax,
+                        'total' => $grandTotal,
+                        'cart' => $cart
+                    ])
+                    ->viewBuilder()
+                    ->setTemplate('order_confirmation');
+    
+                $mailer->deliver();
+    
+            } catch (\Exception $e) {
+                $this->Flash->error(__('Order saved, but failed to send email: {0}', $e->getMessage()));
+            }
+    
+            // Clear cart and show thank you page
+            $session->delete('Cart');
+            $this->set(['orderId' => $order->order_number, 'subtotal' => $subtotal, 'tax' => $tax, 'total' => $grandTotal]);
+            return $this->render('thankyou');
         }
+    
+        $this->Flash->error(__('Unable to process your order. Please try again.'));
+        return $this->redirect(['action' => 'checkout']);
     }
 
+
+    // Apple Pay merchant validation
     public function validateMerchant()
     {
         $this->request->allowMethod(['post']);
@@ -170,8 +200,7 @@ class CartController extends AppController
         $displayName = Configure::read('ApplePay.displayName') ?? 'Salty & Bold';
         $domainName = Configure::read('ApplePay.domainName') ?? $this->request->getUri()->getHost();
 
-        // Load your Apple Pay certificate
-        $certPath = CONFIG . 'certs/applepay_cert.pem'; // Example path
+        $certPath = CONFIG . 'certs/applepay_cert.pem';
         $keyPath = CONFIG . 'certs/applepay_key.key';
         $certPassword = Configure::read('ApplePay.certPassword') ?? null;
 
@@ -188,9 +217,7 @@ class CartController extends AppController
             'displayName' => $displayName,
             'initiative' => 'web',
             'initiativeContext' => $domainName,
-        ]), [
-            'type' => 'json',
-        ]);
+        ]), ['type' => 'json']);
 
         if (!$response->isOk()) {
             $this->response = $this->response->withStatus(400);
@@ -209,12 +236,66 @@ class CartController extends AppController
         ]);
     }
 
+    // Thank you page
     public function thankyou()
     {
-        $orderId = $this->request->getQuery('orderId') ?? null;
-        $total = $this->request->getQuery('total') ?? null;
-
+        $orderId = $this->request->getQuery('orderId');
+        $total = $this->request->getQuery('total');
         $this->set(compact('orderId', 'total'));
+    }
+    
+    // Update quantity of a cart item
+    public function updateQuantity()
+    {
+        $this->request->allowMethod(['post']);
+        $id = $this->request->getData('id');
+        $quantity = (int)$this->request->getData('quantity');
+        $maxLimit = 100; 
+    
+        $session = $this->request->getSession();
+        $cart = $session->read('Cart') ?? [];
+    
+        if (!isset($cart[$id])) {
+            $this->set([
+                'success' => false,
+                'message' => 'Item not found in cart',
+                '_serialize' => ['success', 'message']
+            ]);
+            return;
+        }
+    
+        if ($quantity < 1) {
+            $quantity = 1; // enforce minimum
+        }
+    
+        if ($quantity > $maxLimit) {
+            $contactUrl = $this->request->getAttribute('webroot') . 'inquiry-page';
+            $contactLink = '<a href="' . $contactUrl . '" style="color:#ff914d; text-decoration:underline;">contact form</a>';
+    
+            $this->set([
+                'success' => false,
+                'message' => "We really appreciate big orders but for quantities over {$maxLimit}, please use our {$contactLink}.",
+                '_serialize' => ['success', 'message']
+            ]);
+            return;
+        }
+    
+        // Update cart
+        $cart[$id]['quantity'] = $quantity;
+        $session->write('Cart', $cart);
+    
+        // Recalculate totals
+        $total = $cart[$id]['price'] * $cart[$id]['quantity'];
+        $subtotal = array_reduce($cart, fn($sum, $item) => $sum + ($item['price'] * $item['quantity']), 0);
+        $tax = $subtotal * 0.08; // apply same tax as checkout
+        $grandTotal = $subtotal + $tax;
+    
+        $this->set([
+            'success' => true,
+            'total' => number_format($total, 2),
+            'grandTotal' => number_format($grandTotal, 2),
+            '_serialize' => ['success', 'total', 'grandTotal']
+        ]);
     }
 
 }

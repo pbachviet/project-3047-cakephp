@@ -37,6 +37,7 @@ class Product extends Entity
         'price' => true,
         'image_url' => true,
         'sales' => true,
+        'stock' => true,
         'created_at' => true,
         'category' => true,
     ];

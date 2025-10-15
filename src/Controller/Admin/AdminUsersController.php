@@ -4,171 +4,321 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Controller\Admin\AppController;
-use Authentication\PasswordHasher\DefaultPasswordHasher;
-use Cake\Event\EventInterface;
+use Cake\Mailer\Mailer;
+use Cake\Utility\Security;
+use Cake\I18n\DateTime;
 use Cake\Http\Exception\ForbiddenException;
+use Cake\Routing\Router;
 
 class AdminUsersController extends AppController
 {
-    /**
-     * Apply admin layout and restrict access to Owners.
-     */
-    public function beforeFilter(EventInterface $event): void
+    public function beforeFilter(\Cake\Event\EventInterface $event): void
     {
         parent::beforeFilter($event);
         $this->viewBuilder()->setLayout('admin');
-        $this->requireOwner(); // comment this if you want managers to access as well
+
+        // Allow unauthenticated access for reset requests
+        $this->Authentication->allowUnauthenticated(['requestReset', 'forgotPasswordRequest', 'reset']);
     }
 
-    /**
-     * Only allow users with role=owner to manage users.
-     */
     private function requireOwner(): void
     {
         $me = $this->request->getAttribute('identity');
-        if (!$me || ($me->role ?? 'manager') !== 'owner') {
+        if (!$me || ($me->role ?? '') !== 'owner') {
             throw new ForbiddenException('Only Owners can manage users.');
         }
     }
 
-    /**
-     * Helper: role options for selects.
-     */
     private function rolesList(): array
     {
-        // Adjust/extend if you add more roles later
         return ['owner' => 'Owner', 'manager' => 'Manager'];
     }
 
-    /**
-     * GET /admin/users
-     * List users with pagination.
-     */
+    // -------------------------
+    // Admin CRUD
+    // -------------------------
     public function index()
     {
+        $this->requireOwner();
         $Admins = $this->fetchTable('Admin');
-
-        $this->paginate = [
-            'limit' => 10,
-            'order' => ['created' => 'DESC'],
-        ];
-
+        $this->paginate = ['limit' => 10, 'order' => ['created' => 'DESC']];
         $admins = $this->paginate(
-            $Admins->find()
-                ->select(['id', 'first_name', 'last_name', 'email', 'role', 'created', 'modified'])
+            $Admins->find()->select(['id','first_name','last_name','email','role','created','modified'])
         );
-
         $this->set(compact('admins'));
     }
 
-    /**
-     * GET|POST /admin/users/add
-     * Create a new user (password required).
-     */
-    public function add()
+    // -------------------------
+    // Password Reset Flows
+    // -------------------------
+    public function requestReset()
     {
-        $Admins = $this->fetchTable('Admin');
-        $admin  = $Admins->newEmptyEntity();
-        $roles  = $this->rolesList();
-
+        $this->viewBuilder()->setLayout('admin_login');
+    
         if ($this->request->is('post')) {
-            $admin = $Admins->patchEntity($admin, $this->request->getData());
-            if ($Admins->save($admin)) {
-                $this->Flash->success('User created.');
-                return $this->redirect(['action' => 'index']);
+            $email = trim((string)$this->request->getData('email'));
+            $Admins = $this->fetchTable('Admin');
+            $user = $Admins->find()->where(['email' => $email])->first();
+    
+            if (!$user) {
+                $this->Flash->success('If the email exists, a reset link has been sent.'); 
+                return $this->redirect(['action' => 'login']);
             }
-            $this->Flash->error('Could not create user. Please fix the errors.');
-        }
-
-        $this->set(compact('admin', 'roles'));
-        $this->render('form'); // reuse the same form for add & edit
-    }
-
-    /**
-     * GET|POST /admin/users/edit/{id}
-     * Edit basic info; keep existing password if left blank.
-     */
-    public function edit($id = null)
-    {
-        $Admins = $this->fetchTable('Admin');
-        $admin  = $Admins->get((int)$id);
-        $roles  = $this->rolesList();
-
-        if ($this->request->is(['post', 'patch', 'put'])) {
-            $data = $this->request->getData();
-
-            // If password is empty, don't overwrite it
-            if (empty($data['password'])) {
-                unset($data['password']);
-            }
-
-            $admin = $Admins->patchEntity($admin, $data);
-
-            if ($Admins->save($admin)) {
-                $this->Flash->success('User updated.');
-                return $this->redirect(['action' => 'index']);
-            }
-            $this->Flash->error('Could not update user.');
-        }
-
-        $this->set(compact('admin', 'roles'));
-        $this->render('form');
-    }
-
-    /**
-     * GET|POST /admin/users/password/{id}
-     * Change password only (with confirmation).
-     */
-    public function password($id = null)
-    {
-        $Admins = $this->fetchTable('Admin');
-        $admin  = $Admins->get((int)$id);
-
-        if ($this->request->is(['post', 'patch', 'put'])) {
-            $pwd = (string)($this->request->getData('password') ?? '');
-            $cfm = (string)($this->request->getData('confirm_password') ?? '');
-
-            if (strlen($pwd) < 8) {
-                $this->Flash->error('Password must be at least 8 characters.');
-            } elseif ($pwd !== $cfm) {
-                $this->Flash->error('Passwords do not match.');
-            } else {
-                $admin->password = (new DefaultPasswordHasher())->hash($pwd);
-                if ($Admins->save($admin)) {
-                    $this->Flash->success('Password updated.');
-                    return $this->redirect(['action' => 'index']);
+    
+            $token = Security::hash(Security::randomString() . microtime(), 'sha256', true);
+            $user->set('reset_token', $token);
+            $user->set('reset_token_expires', DateTime::now()->addHours(1));
+    
+            if ($Admins->save($user)) {
+                $link = Router::url(
+                    ['prefix' => 'Admin', 'controller' => 'AdminUsers', 'action' => 'reset', $token],
+                    true
+                );
+    
+                try {
+                    $mailer = new Mailer('default');
+                    $mailer->setFrom(['saltyandbold@u25s2201.iedev.org' => 'Admin Portal'])
+                           ->setTo($user->email)
+                           ->setSubject('Password Reset Request')
+                           ->deliver(
+                                "Hello {$user->first_name},\n\n" .
+                                "A password reset has been requested for your account.\n\n" .
+                                "Use this link (valid for 1 hour):\n" . $link .
+                                "\n\nIf you did not request this, you can ignore this email."
+                           );
+                    $this->Flash->success('Reset link sent to your email.');
+                } catch (\Exception $e) {
+                    $this->Flash->error('Unable to send email: ' . $e->getMessage());
                 }
-                $this->Flash->error('Could not update password.');
+            } else {
+                $this->Flash->error('Could not generate reset link. Please try again.');
             }
+    
+            return $this->redirect(['action' => 'login']);
         }
-
-        $this->set(compact('admin'));
     }
 
-    /**
-     * POST /admin/users/delete/{id}
-     * Delete user (cannot delete yourself).
-     */
-    public function delete($id = null)
+
+    public function reset(?string $token = null)
     {
-        $this->request->allowMethod(['post', 'delete']);
+        $this->viewBuilder()->setLayout('admin_login');
+        $Admins = $this->fetchTable('Admin');
+    
+        $user = $Admins->find()
+            ->where(['reset_token' => $token])
+            ->where(['reset_token_expires >=' => DateTime::now()])
+            ->first();
+    
+        if (!$user) {
+            $this->Flash->error('Invalid or expired reset link.');
+            return $this->redirect(['action' => 'requestReset']);
+        }
+    
+        $fieldErrors = [];
+    
+        if ($this->request->is(['post', 'put'])) {
+            $pwd = (string)$this->request->getData('password');
+            $cfm = (string)$this->request->getData('confirm_password');
+    
+            // Password validation
+            $pattern = '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/';
+            if (!preg_match($pattern, $pwd)) {
+                $fieldErrors['password'] = 'Password must be at least 8 characters long and include uppercase, lowercase, number, and special character.';
+            }
+    
+            if ($pwd !== $cfm) {
+                $fieldErrors['confirm_password'] = 'Passwords do not match.';
+            }
+    
+            if (empty($fieldErrors)) {
+                $user->set('password', $pwd); // Entity handles hashing
+                $user->set('reset_token', null);
+                $user->set('reset_token_expires', null);
+    
+                if ($Admins->save($user)) {
+                    $this->Flash->success('Password has been reset. You may now log in.');
+                    return $this->redirect(['prefix' => 'Admin', 'controller' => 'Admin', 'action' => 'login']);
+                } else {
+                    $fieldErrors['save'] = 'Failed to reset password. Please try again.';
+                    debug($user->getErrors());
+                }
+            }
+        }
+    
+        $this->set(compact('user', 'fieldErrors'));
+        $this->render('password');
+    }
+
+
+    // -------------------------
+    // Admin sends reset link
+    // -------------------------
+    public function sendResetLink($id = null)
+    {
+        $this->requireOwner();
+        $this->request->allowMethod(['post']);
 
         $Admins = $this->fetchTable('Admin');
-        $admin  = $Admins->get((int)$id);
+        $user = $Admins->get((int)$id);
 
-        // prevent deleting yourself
-        $me = $this->request->getAttribute('identity');
-        if ($me && (int)$me->id === (int)$admin->id) {
-            $this->Flash->error('You cannot delete your own account.');
-            return $this->redirect(['action' => 'index']);
-        }
+        if ($user) {
+            $token = Security::hash(Security::randomString() . microtime(), 'sha256', true);
+            $user->reset_token = $token;
+            $user->reset_token_expires = DateTime::now()->addHours(1);
+            $Admins->save($user);
 
-        if ($Admins->delete($admin)) {
-            $this->Flash->success('User deleted.');
+            $link = Router::url(
+                ['prefix' => 'Admin', 'controller' => 'AdminUsers', 'action' => 'reset', $token], true
+            );
+
+            $mailer = new Mailer('default');
+            $mailer->setFrom(['saltyandbold@u25s2201.iedev.org' => 'Admin Portal'])
+                   ->setTo($user->email)
+                   ->setSubject('Password Reset Request')
+                   ->deliver(
+                        "Hello {$user->first_name},\n\n" .
+                        "An admin has requested a password reset for your account.\n\n" .
+                        "Use this link (valid for 1 hour):\n" . $link .
+                        "\n\nIgnore if you did not expect this."
+                   );
+
+            $this->Flash->success('Reset link sent to ' . $user->email);
         } else {
-            $this->Flash->error('Could not delete user.');
+            $this->Flash->error('User not found.');
         }
 
         return $this->redirect(['action' => 'index']);
     }
+    
+    public function forgotPasswordRequest()
+    {
+        if ($this->request->is('post')) {
+            $email = $this->request->getData('email');
+    
+            if (!$email) {
+                $this->Flash->error('Please enter your email.');
+                return;
+            }
+    
+            $Admins = $this->fetchTable('Admin');
+            $user = $Admins->find()
+                           ->where(['email' => $email])
+                           ->first();
+    
+            if (!$user) {
+                $this->Flash->error('No account found with that email.');
+                return;
+            }
+    
+            // Generate a secure token
+            $token = Security::hash(Security::randomString() . microtime(), 'sha256', true);
+            $user->reset_token = $token;
+            $user->reset_token_expires = DateTime::now()->addHours(1);
+    
+            if (!$Admins->save($user)) {
+                $this->Flash->error('Could not generate reset link. Please try again.');
+                return;
+            }
+    
+            // Generate the reset link
+            $link = Router::url(
+                [
+                    'prefix' => 'Admin',
+                    'controller' => 'AdminUsers',
+                    'action' => 'reset',
+                    $token
+                ],
+                true
+            );
+    
+            // Send the email
+            try {
+                $mailer = new Mailer('default');
+                $mailer->setFrom(['saltyandbold@u25s2201.iedev.org' => 'Admin Portal'])
+                       ->setTo($user->email)
+                       ->setSubject('Password Reset Request')
+                       ->deliver(
+                            "Hello {$user->first_name},\n\n" .
+                            "A password reset has been requested for your account.\n\n" .
+                            "Use this link (valid for 1 hour):\n" . $link .
+                            "\n\nIf you did not request this, you can safely ignore this email."
+                       );
+    
+                $this->Flash->success('Reset link sent to ' . $user->email);
+            } catch (\Exception $e) {
+                $this->Flash->error('Unable to send email: ' . $e->getMessage());
+            }
+    
+            return $this->redirect(['action' => 'login']);
+        }
+    }
+   
+    public function edit(?int $id = null)
+    {
+        $this->requireOwner();
+        $Admins = $this->fetchTable('Admin');
+    
+        if (!$id) {
+            $this->Flash->error('Invalid user ID.');
+            return $this->redirect(['action' => 'index']);
+        }
+    
+        $user = $Admins->get($id);
+    
+        if ($this->request->is(['post', 'put', 'patch'])) {
+            $data = $this->request->getData();
+    
+            // Optional: prevent changing role of the only owner
+            if ($user->role === 'owner' && $data['role'] !== 'owner') {
+                $ownerCount = $Admins->find()->where(['role' => 'owner'])->count();
+                if ($ownerCount <= 1) {
+                    $this->Flash->error('Cannot change role of the only owner.');
+                    return $this->redirect(['action' => 'index']);
+                }
+            }
+    
+            $Admins->patchEntity($user, $data);
+    
+            if ($Admins->save($user)) {
+                $this->Flash->success('User updated successfully.');
+                return $this->redirect(['action' => 'index']);
+            } else {
+                $this->Flash->error('Failed to update user. Please check for errors.');
+            }
+        }
+    
+        $roles = $this->rolesList();
+        $this->set(compact('user', 'roles'));
+    }
+    
+    public function delete(?int $id = null)
+    {
+        $this->requireOwner();
+        $this->request->allowMethod(['post', 'delete']);
+    
+        if (!$id) {
+            $this->Flash->error('Invalid user ID.');
+            return $this->redirect(['action' => 'index']);
+        }
+    
+        $Admins = $this->fetchTable('Admin');
+        $user = $Admins->get($id);
+    
+        if ($user->role === 'owner') {
+            $ownerCount = $Admins->find()->where(['role' => 'owner'])->count();
+            if ($ownerCount <= 1) {
+                $this->Flash->error('Cannot delete the only owner.');
+                return $this->redirect(['action' => 'index']);
+            }
+        }
+    
+        if ($Admins->delete($user)) {
+            $this->Flash->success('User deleted successfully.');
+        } else {
+            $this->Flash->error('Failed to delete user.');
+        }
+    
+        return $this->redirect(['action' => 'index']);
+    }
+
 }

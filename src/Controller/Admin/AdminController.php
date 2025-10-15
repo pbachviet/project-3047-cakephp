@@ -5,6 +5,9 @@ namespace App\Controller\Admin;
 
 
 use Cake\Event\EventInterface; 
+use Authentication\PasswordHasher\DefaultPasswordHasher;
+use Cake\Routing\Router;
+
 /**
  * Admin Controller
  *
@@ -229,51 +232,38 @@ class AdminController extends AppController
 
     public function register()
     {
-        $admins = $this->fetchTable('Admin'); // your `admin` table
+        $admins = $this->fetchTable('Admin');
         $admin  = $admins->newEmptyEntity();
-
+        $fieldErrors = [];
+    
         if ($this->request->is('post')) {
-            $data = $this->request->getData();
-
-            // Basic validations
-            $email    = trim((string)($data['email'] ?? ''));
-            $password = (string)($data['password'] ?? '');
-            $confirm  = (string)($data['confirm_password'] ?? '');
-
-            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $this->Flash->error(__('Please enter a valid email address.'));
-                $this->set(compact('admin')); return;
+            $admin = $admins->patchEntity($admin, $this->request->getData());
+    
+            if (!filter_var($admin->email, FILTER_VALIDATE_EMAIL)) {
+                $fieldErrors['email'] = 'Please enter a valid email.';
             }
-            if (strlen($password) < 8) {
-                $this->Flash->error(__('Password must be at least 8 characters.'));
-                $this->set(compact('admin')); return;
+    
+            if (($this->request->getData('password') ?? '') !== ($this->request->getData('confirm_password') ?? '')) {
+                $fieldErrors['confirm_password'] = 'Passwords do not match.';
             }
-            if ($password !== $confirm) {
-                $this->Flash->error(__('Passwords do not match.'));
-                $this->set(compact('admin')); return;
+    
+            if ($admins->find()->where(['email' => $admin->email])->count() > 0) {
+                $fieldErrors['email'] = 'That email is already registered.';
             }
-
-            // Unique email check
-            $exists = $admins->find()->where(['email' => $email])->count() > 0;
-            if ($exists) {
-                $this->Flash->error(__('That email is already registered.'));
-                $this->set(compact('admin')); return;
+    
+            if (env('ADMIN_SIGNUP_KEY') && ($this->request->getData('invite_key') ?? '') !== env('ADMIN_SIGNUP_KEY')) {
+                $fieldErrors['invite_key'] = 'Invalid invite code.';
             }
-
-            // Create record
-            $hasher          = new DefaultPasswordHasher();
-            $admin->email    = $email;
-            $admin->password = $hasher->hash($password);
-
-            if ($admins->save($admin)) {
-                $this->Flash->success(__('Account created. You can now log in.'));
+    
+            if (empty($fieldErrors) && $admins->save($admin)) {
+                $this->Flash->success('Account created successfully. You can now log in.');
                 return $this->redirect(['prefix' => 'Admin', 'controller' => 'Admin', 'action' => 'login']);
+            } elseif (empty($fieldErrors)) {
+                $this->Flash->error('Could not create the account. Please try again.');
             }
-
-            $this->Flash->error(__('Could not create the account. Please try again.'));
         }
-
-        $this->set(compact('admin'));
+    
+        $this->set(compact('admin', 'fieldErrors'));
     }
 
     public function logout()

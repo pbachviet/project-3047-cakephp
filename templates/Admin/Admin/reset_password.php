@@ -64,8 +64,6 @@ $this->assign('title', 'Reset Password');
 
 <!-- Reuse same styles as forgot/login -->
 <style>
-/* You can delete this block if styles are already loaded elsewhere.
-   It’s the same CSS as the Forgot page for a consistent look. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
 :root{ --sb-black:#0b0b0b; --sb-porcelain:#fcfcfd; --sb-muted:#6b7280; --sb-gold:#d4af37; --sb-gold-deep:#b88a1b; --sb-gold-glow:rgba(212,175,55,.25); }
 html,body{height:100%;margin:0}

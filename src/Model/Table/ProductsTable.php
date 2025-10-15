@@ -102,6 +102,12 @@ class ProductsTable extends Table
             ->allowEmptyString('sales');
 
         $validator
+            ->integer('stock')
+            ->requirePresence('stock', 'create')
+            ->greaterThanOrEqual('stock', 0, 'Stock cannot be negative')
+            ->notEmptyString('stock');
+
+        $validator
             ->dateTime('created_at')
             ->allowEmptyDateTime('created_at');
 

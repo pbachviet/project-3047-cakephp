@@ -11,17 +11,26 @@ $this->assign('title', 'Forgot Password');
 
       <div class="login-header">
         <h1>Forgot your password?</h1>
-        <p style="margin:6px 0 0; color:#6b7280; font-weight:600">Enter your email and we’ll send you a reset link.</p>
+        <p style="margin:6px 0 0; color:#6b7280; font-weight:600">
+          Enter your email and we’ll send you a reset link.
+        </p>
       </div>
 
+      <!-- Flash messages -->
       <?= $this->Flash->render() ?>
 
+      <!-- Forgot password form -->
       <?= $this->Form->create(null, [
-        'url' => ['prefix' => 'Admin', 'controller' => 'Admin', 'action' => 'forgotPassword'],
-        'class' => 'login-form',
-        'novalidate' => true,
-        'autocomplete' => 'on'
-      ]) ?>
+            'url' => [
+                'prefix' => 'Admin',
+                'controller' => 'AdminUsers',
+                'action' => 'forgotPasswordRequest'
+            ],
+            'type' => 'post',     
+            'class' => 'login-form',
+            'novalidate' => true,
+            'autocomplete' => 'on'
+        ]) ?>
 
         <div class="form-group">
           <?= $this->Form->control('email', [
@@ -35,19 +44,35 @@ $this->assign('title', 'Forgot Password');
         </div>
 
         <div class="form-actions">
-          <?= $this->Form->button('Send reset link', ['class' => 'btn btn-primary btn-block']) ?>
+          <?= $this->Form->button('Send Reset Link', [
+                  'type' => 'submit',
+                  'class' => 'btn btn-primary btn-block'
+              ]) ?>
         </div>
 
       <?= $this->Form->end() ?>
 
       <div class="login-footer">
-        <p><a class="password-link" href="<?= $this->Url->build(['prefix' => 'Admin','controller' => 'Admin', 'action' => 'login']) ?>">← Back to login</a></p>
-        <p><a href="<?= $this->Url->build(['controller'=>'Homepage','action'=>'index','prefix'=>false]) ?>">Back to Homepage</a></p>
+        <p>
+          <a class="password-link" href="<?= $this->Url->build([
+              'prefix' => 'Admin',
+              'controller' => 'Admin',
+              'action' => 'login'
+          ]) ?>">
+            ← Back to login
+          </a>
+        </p>
+        <p>
+          <a href="<?= $this->Url->build(['controller'=>'Homepage','action'=>'index','prefix'=>false]) ?>">
+            Back to Homepage
+          </a>
+        </p>
       </div>
 
     </div>
   </div>
 </div>
+
 
 <style>
 /* Reuse the same Snack & Bold theme as login */

@@ -9,11 +9,18 @@ use Laminas\Diactoros\UploadedFile;
 
 class ContentBlocksController extends AppController
 {
+    /**
+     * @var \App\Model\Table\ContentBlocksTable
+     */
+    protected $ContentBlocks;
+
     public function initialize(): void
     {
         parent::initialize();
         $this->loadComponent('Flash');
         $this->ContentBlocks = $this->fetchTable('ContentBlocks.ContentBlocks');
+        
+        $this->viewBuilder()->setLayout('admin');
     }
 
     // Only admin can access
@@ -22,9 +29,6 @@ class ContentBlocksController extends AppController
         return !empty($user['role']) && $user['role'] === 'admin';
     }
 
-    /**
-     * List all content blocks
-     */
     public function index()
     {
         $blocks = $this->ContentBlocks->find('all')->toArray();
@@ -58,7 +62,7 @@ class ContentBlocksController extends AppController
             }
 
             // Handle image blocks
-            if (!empty($data['type']) && $data['type'] === 'image' && $file instanceof \Laminas\Diactoros\UploadedFile) {
+            if (!empty($data['type']) && $data['type'] === 'image' && $file instanceof UploadedFile) {
                 if ($file->getError() === UPLOAD_ERR_OK) {
                     // Delete old image if exists
                     if (!empty($block->value) && file_exists(WWW_ROOT . 'img' . DS . $block->value)) {
@@ -91,10 +95,7 @@ class ContentBlocksController extends AppController
         $this->set(compact('block'));
     }
 
-
-    /**
-     * Delete a content block
-     */
+     
     public function delete($id = null)
     {
         $this->request->allowMethod(['post', 'delete']);

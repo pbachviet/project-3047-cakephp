@@ -21,7 +21,7 @@ $this->assign('title', 'Orders Dashboard');
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
     <a class="navbar-brand" href="<?= $this->Url->build(['prefix'=>'Admin','controller'=>'Admin','action'=>'index']) ?>">
-      <i class="fas fa-shield-alt me-2"></i> Admin Panel
+      <i class="fa-solid fa-arrow-left"></i> Back To Admin Panel
     </a>
     <div class="navbar-nav ms-auto">
       <span class="navbar-text me-3">

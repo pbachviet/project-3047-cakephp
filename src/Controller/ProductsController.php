@@ -147,27 +147,50 @@ class ProductsController extends AppController
     public function addToCart($productId)
     {
         $this->request->allowMethod(['post']);
-
         $product = $this->Products->get($productId);
+    
         $quantity = (int)$this->request->getData('quantity') ?: 1;
-
-        $cart = $this->request->getSession()->read('Cart') ?? [];
-
-        if (isset($cart[$productId])) {
-            $cart[$productId]['quantity'] += $quantity;
-        } else {
-            $cart[$productId] = [
-                'product_name' => $product->product_name,
-                'price' => $product->price,
-                'quantity' => $quantity
-            ];
+        $maxTotalQuantity = 100;
+    
+        $session = $this->request->getSession();
+        $cart = $session->read('Cart') ?? [];
+    
+        // Check stock availability
+        $existingQty = $cart[$productId]['quantity'] ?? 0;
+        $newQty = $existingQty + $quantity;
+    
+        if ($newQty > $product->stock) {
+            $this->Flash->error("Sorry, only {$product->stock} unit(s) of '{$product->product_name}' are available in stock.");
+            return $this->redirect($this->referer());
         }
-
-        $this->request->getSession()->write('Cart', $cart);
-
-        $this->Flash->success("Added $quantity x {$product->product_name} to your cart.");
+    
+        // Check total quantity cap
+        $currentTotalQty = array_sum(array_column($cart, 'quantity'));
+        $newTotalQty = $currentTotalQty + $quantity;
+    
+        if ($newTotalQty > $maxTotalQuantity) {
+            $contactUrl = $this->request->getAttribute('webroot') . 'inquiry-page';
+            $contactLink = '<a href="' . $contactUrl . '" style="color:#ff914d; text-decoration:underline;">contact form</a>';
+            $this->Flash->error(
+                "We love big orders — but for quantities over {$maxTotalQuantity}, please reach out via email, phone, or our {$contactLink}.",
+                ['escape' => false]
+            );
+            return $this->redirect($this->referer());
+        }
+    
+        // Add to cart
+        $cart[$productId] = [
+            'product_name' => $product->product_name,
+            'price' => $product->price,
+            'quantity' => $newQty,
+        ];
+    
+        $session->write('Cart', $cart);
+        $this->Flash->success("Added {$quantity} × {$product->product_name} to your cart.");
         return $this->redirect($this->referer());
     }
+
+
 
     public function viewCart()
     {
@@ -190,16 +213,26 @@ class ProductsController extends AppController
     {
         if ($this->request->is('post')) {
             $cart = $this->getRequest()->getSession()->read('Cart') ?: [];
+    
             foreach ($this->request->getData('quantity') as $id => $qty) {
+                $qty = max(1, (int)$qty);
                 if (isset($cart[$id])) {
-                    $cart[$id]['quantity'] = max(1, (int)$qty);
+                    $product = $this->Products->get($id);
+                    if ($qty > $product->stock) {
+                        $this->Flash->error("Only {$product->stock} of '{$product->product_name}' available. Adjusted automatically.");
+                        $qty = $product->stock;
+                    }
+                    $cart[$id]['quantity'] = $qty;
                 }
             }
+    
             $this->getRequest()->getSession()->write('Cart', $cart);
             $this->Flash->success('Cart updated.');
         }
+    
         return $this->redirect(['action' => 'viewCart']);
     }
+
 
     public function checkout()
     {
@@ -218,26 +251,31 @@ class ProductsController extends AppController
     {
         $this->request->allowMethod(['post']);
         $data = $this->request->getData();
-
+    
         $cart = $this->request->getSession()->read('Cart') ?? [];
         $total = array_sum(array_map(fn($item) => $item['price'] * $item['quantity'], $cart));
-
+    
+        if (empty($cart)) {
+            $this->Flash->error('Your cart is empty.');
+            return $this->redirect(['controller' => 'Products', 'action' => 'viewCart']);
+        }
+    
         switch ($data['payment_method']) {
-
+    
             case 'credit_card':
-                // Stripe credit card payment
-                Stripe::setApiKey('sk_test_51SFapwL4CKKceT3ootIU3ah6PcWS1bUjppAKzOq4QhvVhXIZdAGKkB2QxokH9b0CrdTVAGNdrO5RwSxmXzOWaOSe00eScJO329'); 
-
+                Stripe::setApiKey('sk_test_51SFapwL4CKKceT3ootIU3ah6PcWS1bUjppAKzOq4QhvVhXIZdAGKkB2QxokH9b0CrdTVAGNdrO5RwSxmXzOWaOSe00eScJO329');
+    
                 try {
                     $paymentIntent = PaymentIntent::create([
-                        'amount' => intval($total * 100), 
+                        'amount' => intval($total * 100),
                         'currency' => 'aud',
                         'payment_method' => $data['stripePaymentMethodId'],
                         'confirmation_method' => 'manual',
                         'confirm' => true,
                     ]);
-
+    
                     if ($paymentIntent->status === 'succeeded') {
+                        $this->deductStockAfterCheckout($cart);
                         $this->Flash->success('Payment successful! Your order has been placed.');
                         $this->request->getSession()->delete('Cart');
                         return $this->redirect(['controller' => 'Products', 'action' => 'index']);
@@ -248,22 +286,47 @@ class ProductsController extends AppController
                     $this->Flash->error('Stripe error: ' . $e->getMessage());
                 }
                 break;
-
+    
             case 'paypal':
+                $this->deductStockAfterCheckout($cart);
                 $this->Flash->success('Payment completed with PayPal. Your order has been placed.');
                 $this->request->getSession()->delete('Cart');
                 return $this->redirect(['controller' => 'Products', 'action' => 'index']);
                 break;
-
+    
             case 'bank_transfer':
+                $this->deductStockAfterCheckout($cart);
                 $this->Flash->success('Thank you! Please complete the bank transfer using the instructions provided. Your order will be confirmed once we receive the payment.');
                 $this->request->getSession()->delete('Cart');
                 return $this->redirect(['controller' => 'Products', 'action' => 'index']);
                 break;
-
+    
             default:
                 $this->Flash->error('Invalid payment method selected.');
         }
+    } 
+    
+    /**
+     * Deduct product stock quantities after successful checkout
+     *
+     * @param array $cart
+     * @return void
+     */
+    private function deductStockAfterCheckout(array $cart): void
+    {
+        $this->loadModel('Products');
+    
+        foreach ($cart as $productId => $item) {
+            $quantity = (int)$item['quantity'];
+    
+            // Atomic update: reduces stock and increments sales
+            $this->Products->updateAll(
+                [
+                    'stock = GREATEST(stock - ' . $quantity . ', 0)',
+                    'sales = COALESCE(sales, 0) + ' . $quantity
+                ],
+                ['id' => $productId]
+            );
+        }
     }
-
 }

@@ -20,10 +20,10 @@
             --bg-1:#141212;
             --bg-2:#3d3535;
             --card:#1b1717cc;
-            --panel:#ffffff;          /* white panel for perfect contrast */
-            --text:#f5f5f5;           /* bright text on dark bg */
-            --dark:#111;              /* dark text on white */
-            --muted:#6b6b6b;          /* helper text */
+            --panel:#ffffff;
+            --text:#f5f5f5;
+            --dark:#111;
+            --muted:#6b6b6b;
             --line:#e7e4e0;
             --gold:#eab308;
             --gold-2:#a16207;
@@ -88,7 +88,6 @@
         .btn--danger{ background: linear-gradient(180deg, #ef4444, #b91c1c); border-color:transparent; color:#fff; }
         .btn--ghost{ background: transparent; }
 
-        /* content panel (white) for absolute readability of form fields */
         .panel{
             background: var(--panel);
             color: var(--dark);
@@ -103,14 +102,13 @@
             .grid{ grid-template-columns: 1fr; }
         }
 
-        /* Cake form overrides inside white panel */
         .form .input,
         .form .select,
         .form .textarea{
             margin-bottom:16px;
         }
         .form label{
-            color: #222 !important;    /* strong label */
+            color: #222 !important;
             font-weight: 700;
             margin-bottom: 6px;
             display:block;
@@ -124,7 +122,7 @@
             border:1px solid var(--line);
             border-radius:12px;
             background:#fff;
-            color:#111;                /* dark text */
+            color:#111;
             padding:12px 14px;
             font-size:1rem;
             outline:none;
@@ -148,7 +146,6 @@
             padding-top:18px; margin-top:18px;
         }
 
-        /* image preview box */
         .preview{
             background:#0f0d0d;
             border:1px solid #2b2525;
@@ -157,11 +154,8 @@
             display:flex; align-items:center; justify-content:center;
             overflow:hidden;
         }
-        .preview img{
-            width:100%; height:100%; object-fit:cover;
-        }
+        .preview img{ width:100%; height:100%; object-fit:cover; }
 
-        /* Aside “Actions” on dark footer strip for consistency */
         .footer-rail{
             background: #0f0d0d;
             border-top: 1px solid #2b2525;
@@ -200,19 +194,9 @@
             <div class="grid">
                 <div>
                     <?php
-                        echo $this->Form->control('category_id', [
-                            'options' => $categories,
-                            'label' => 'Category'
-                        ]);
-                        echo $this->Form->control('product_name', [
-                            'label' => 'Product Name',
-                            'placeholder' => 'e.g., French Baguette'
-                        ]);
-                        echo $this->Form->control('description', [
-                            'rows' => 4,
-                            'label' => 'Description',
-                            'placeholder' => 'Short description...',
-                        ]);
+                        echo $this->Form->control('category_id', ['options' => $categories, 'label' => 'Category']);
+                        echo $this->Form->control('product_name', ['label' => 'Product Name']);
+                        echo $this->Form->control('description', ['rows' => 4, 'label' => 'Description']);
                         echo $this->Form->control('price', [
                             'type' => 'number', 'step' => '0.01', 'min' => 0.01,
                             'label' => 'Price ($)'
@@ -220,6 +204,11 @@
                         echo $this->Form->control('sales', [
                             'type' => 'number', 'min' => 0,
                             'label' => 'Sales'
+                        ]);
+                        echo $this->Form->control('stock', [
+                            'type' => 'number', 'min' => 0,
+                            'label' => 'Stock Quantity',
+                            'placeholder' => 'e.g., 50'
                         ]);
                         echo $this->Form->control('product_picture', [
                             'type' => 'file',
@@ -260,7 +249,6 @@
 </div>
 
 <script>
-// instant preview for file input (uses data-preview="#imgPreview")
 document.addEventListener('change', (e) => {
     const input = e.target;
     if (input.type === 'file' && input.files && input.files[0]) {

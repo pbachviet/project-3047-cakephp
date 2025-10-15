@@ -121,16 +121,6 @@ foreach ($products as $product) {
         </div>
     </div>
 
-
-    <!-- Cart Icon -->
-    <div class="cart-button-container">
-        <a href="<?= $this->Url->build(['controller' => 'Cart', 'action' => 'index']) ?>" 
-        class="cart-icon-button" id="cart-toggle">
-        CART <i class="fa fa-shopping-cart"></i>
-        <span class="cart-count"><?= count($this->request->getSession()->read('Cart') ?? []) ?></span>
-        </a>
-    </div>
-
     <!-- Product Cards -->
     <div class="card-container" id="productList">
         <?php foreach ($products as $product): ?>
@@ -228,6 +218,18 @@ foreach ($products as $product) {
                 if (e.target.closest('a') || e.target.closest('button') || e.target.closest('input')) return;
                 const url = card.dataset.url;
                 if (url) window.location.href = url;
+            });
+        });
+        
+        const MAX_QUANTITY = 100; 
+        // Quantity input enforcement ---
+        document.querySelectorAll('.quantity-input').forEach(input => {
+            input.addEventListener('input', () => {
+                let value = parseInt(input.value) || 1;
+                if (value > MAX_QUANTITY) {
+                    input.value = MAX_QUANTITY;
+                }
+                if (value < 1) input.value = 1; // enforce minimum
             });
         });
     });
