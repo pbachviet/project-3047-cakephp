@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use Cake\I18n\FrozenTime;
 use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
@@ -15,13 +16,20 @@ class ProductsController extends AppController
 
     public function index()
     {
-        $query = $this->Products
-            ->find()
-            ->contain(['Categories']);
+        $showArchived = $this->request->getQuery('archived') === '1';
+
+        $query = $this->Products->find()
+            ->contain(['Categories'])
+            ->where(
+                $showArchived
+                    ? ['Products.archived_at IS NOT' => null]   // show archived only
+                    : ['Products.archived_at IS' => null]        // show active only
+            )
+            // change 'created_at' to your real column if needed (e.g., 'created')
+            ->order(['Products.created_at' => 'DESC']);
 
         $products = $this->paginate($query);
-        $this->set(compact('products'));
-       
+        $this->set(compact('products', 'showArchived'));
     }
 
     public function view($id = null)
@@ -104,5 +112,39 @@ class ProductsController extends AppController
         }
 
         return $this->redirect(['action' => 'index']);
+    }
+
+    public function archive($id = null)
+    {
+        $this->request->allowMethod(['post', 'patch', 'put']);
+        $product = $this->Products->get($id, options: ['includeArchived' => true]);
+        if ($product->archived_at) {
+            $this->Flash->warning('Product is already archived.');
+            return $this->redirect($this->referer(['action' => 'index'], true));
+        }
+        $product->archived_at = FrozenTime::now();
+        if ($this->Products->save($product)) {
+            $this->Flash->success('Product archived.');
+        } else {
+            $this->Flash->error('Could not archive product.');
+        }
+        return $this->redirect(['action' => 'index']);
+    }
+
+    public function unarchive($id = null)
+    {
+        $this->request->allowMethod(['post', 'patch', 'put']);
+        $product = $this->Products->get($id, options: ['includeArchived' => true]);
+        if (!$product->archived_at) {
+            $this->Flash->warning('Product is not archived.');
+            return $this->redirect($this->referer(['action' => 'index'], true));
+        }
+        $product->archived_at = null;
+        if ($this->Products->save($product)) {
+            $this->Flash->success('Product restored.');
+        } else {
+            $this->Flash->error('Could not restore product.');
+        }
+        return $this->redirect(['action' => 'index', '?' => ['archived' => '1']]);
     }
 }
