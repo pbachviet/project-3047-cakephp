@@ -114,7 +114,8 @@ echo $this->Flash->render();
             'type' => 'textarea',
             'label' => false,
             'placeholder' => 'Write your message here...',
-            'class' => 'form-control'
+            'class' => 'form-control',
+            'maxlength' => 150,
         ]) ?>
 
         <div class="recaptcha">
@@ -193,3 +194,16 @@ echo $this->Flash->render();
 
 <!-- ✅ Google reCAPTCHA script -->
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+
+<script>
+    const messageInput = document.querySelector('textarea[name="message"]');
+    const info = document.createElement('small');
+    info.className = 'muted';
+    messageInput.parentNode.appendChild(info);
+
+    messageInput.addEventListener('input', () => {
+        const len = messageInput.value.length;
+        info.textContent = `${len}/150 characters`;
+    });
+</script>
