@@ -198,7 +198,7 @@ foreach ($products as $product) {
         }
 
 
-       /*Cart Icon */
+        /*Cart Icon */
         .products-header {
             display: flex;
             justify-content: space-between;
@@ -220,6 +220,47 @@ foreach ($products as $product) {
         }
 
 
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            padding: 1.5rem 2rem;
+            background: #f9fafb;
+            border-radius: 1rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            font-size: 1.1rem;
+            opacity: 1;
+            transition: opacity 0.3s ease, margin 0.3s ease, padding 0.3s ease;
+
+        }
+
+        .filter-bar.hidden {
+            opacity: 0;
+            margin: 0;
+            padding: 0;
+            max-height: 0;
+            pointer-events: none;
+        }
+
+        .price-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 0.5rem;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 1rem;
+            z-index: 1000;
+            display: none;
+            min-width: 280px;
+        }
+
+
     </style>
 </head>
 
@@ -236,9 +277,13 @@ foreach ($products as $product) {
         </a>
     </div>
 
-</div>
 
-    <div class="filter-bar">
+    <button id="filterToggle" type="button">
+        <i class="fa fa-filter"></i>
+        <span id="filterToggleText">Hide Filters</span>
+    </button>
+
+    <div class="filter-bar" id="filterBar">
         <div class="filter-group">
             <label for="search">Search</label>
             <input type="text" id="search" placeholder="Search products...">
@@ -456,9 +501,25 @@ foreach ($products as $product) {
                 if (url) window.location.href = url;
             });
         });
+
+
+        const filterToggle = document.getElementById('filterToggle');
+        const filterBar = document.getElementById('filterBar');
+        const filterToggleText = document.getElementById('filterToggleText');
+
+        filterToggle.addEventListener('click', () => {
+            filterBar.classList.toggle('hidden');
+            filterToggle.classList.toggle('active');
+
+
+            if (filterBar.classList.contains('hidden')) {
+                filterToggleText.textContent = 'Show Filters';
+            } else {
+                filterToggleText.textContent = 'Hide Filters';
+            }
+        });
     });
 
 
 
 </script>
-
