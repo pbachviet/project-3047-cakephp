@@ -263,7 +263,7 @@ class ProductsController extends AppController
         switch ($data['payment_method']) {
     
             case 'credit_card':
-                Stripe::setApiKey('sk_test_51SFapwL4CKKceT3ootIU3ah6PcWS1bUjppAKzOq4QhvVhXIZdAGKkB2QxokH9b0CrdTVAGNdrO5RwSxmXzOWaOSe00eScJO329');
+                Stripe::setApiKey('STRIPE_SECRET_PLACEHOLDER');
     
                 try {
                     $paymentIntent = PaymentIntent::create([
