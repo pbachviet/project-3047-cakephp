@@ -133,7 +133,7 @@
         const stripeErrors = document.getElementById('stripe-errors');
 
         // Initialize Stripe
-        const stripe = Stripe('pk_test_51SFapwL4CKKceT3ox4Y0MAn2cm3y76XGC9StqHbkjnoOoNaAl9twrs8zZrCeEKK9lkAdPsKNVvoSa3G7JxiclNq800qAGMHu87');
+        const stripe = Stripe('STRIPE_PUBLISHABLE_PLACEHOLDER');
         const elements = stripe.elements();
         const card = elements.create('card');
         card.mount('#stripe-card-element');
